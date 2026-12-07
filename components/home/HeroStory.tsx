@@ -176,7 +176,7 @@ export default function HeroStory() {
               </div>
             </FadeIn>
 
-            <div className="relative col-start-2 row-start-2 mt-8 min-h-0 overflow-hidden lg:mt-10">
+            <div className="relative col-start-2 row-start-1 row-end-4 min-h-0 overflow-hidden">
               <div className="absolute inset-y-0 right-0 grid w-2/3 min-h-0 grid-rows-4 overflow-hidden">
                 {STORY_IMAGES.map((image, index) => (
                   <FadeIn key={image.src} delay={140 + index * 110} className="min-h-0 overflow-hidden bg-dim">
@@ -189,18 +189,16 @@ export default function HeroStory() {
 
             <FadeIn className="site-reading-text col-start-1 row-start-3 mt-16 min-w-0 font-serif text-[#24211d]">
               <div className="ml-auto w-fit max-w-full">
-                <div>
-                  <p className="!text-right">敬具</p>
-                  <p>佐渡ヶ島より　愛を込めて</p>
-                  <p className="!text-right">イケベジより</p>
-                </div>
-
-                <div className="mt-16 flex justify-end">
-                  <Link href="/about" className="site-pill-link">
-                    詳しく知る →
-                  </Link>
-                </div>
+                <p className="!text-right">敬具</p>
+                <p>佐渡ヶ島より　愛を込めて</p>
+                <p className="!text-right">イケベジより</p>
               </div>
+            </FadeIn>
+
+            <FadeIn className="col-start-1 row-start-4 mt-16 flex justify-end">
+              <Link href="/about" className="site-pill-link">
+                詳しく知る →
+              </Link>
             </FadeIn>
           </div>
         </div>

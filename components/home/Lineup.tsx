@@ -11,7 +11,7 @@ const TILES = [
 export default function Lineup() {
   return (
     <section id="products" className="bg-white pb-32 md:pb-48">
-      <ul className="site-shell grid grid-cols-1 gap-3 bg-white md:grid-cols-2 md:gap-5 lg:grid-cols-3 lg:gap-6">
+      <ul className="site-shell grid grid-cols-1 gap-y-3 bg-white md:grid-cols-2 md:gap-x-px md:gap-y-5 lg:grid-cols-3">
         {TILES.map((tile, index) => (
           <li key={tile.title} className={index === 2 ? 'col-start-1 lg:col-start-auto' : ''}>
             <FadeIn delay={index * 70}>
