@@ -125,9 +125,7 @@ export default function AnnouncementPopup() {
           </h2>
           <div className="w-10 h-px bg-yuunagi mx-auto mb-4" />
           <p className="text-xs md:text-sm text-gray-600 leading-loose mb-7">
-            コシヒカリ・亀の尾・にこまるの3品種を、
-            <br className="hidden md:block" />
-            少量ずつお試しいただけるお試しセットをご用意しました。
+            コシヒカリ・亀の尾・にこまるの3品種を、少量ずつお試しいただけるお試しセットをご用意しました。
           </p>
 
           <div className="flex flex-col gap-3">
