@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useMemo, useState } from 'react';
 import type { Product } from '@/types';
+import AcceptedCards from '@/components/AcceptedCards';
 import { CartContext } from '@/providers/CartProvider';
 import { checkStockAvailability } from '@/lib/supabase';
 import { getRiceKeepKind, getRiceKeepPurchaseState } from '@/lib/riceKeepPurchase';
@@ -71,6 +72,7 @@ export default function RiceKeepPurchasePanel({ product }: { product: Product })
       <button type="button" disabled={disabled} onClick={handleAdd} className="mt-5 min-h-14 w-full rounded-full bg-primary px-5 text-sm text-white disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600">
         {buttonLabel}
       </button>
+      {!disabled && <AcceptedCards className="mt-3" />}
     </div>
   );
 }

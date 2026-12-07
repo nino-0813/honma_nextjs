@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { IconClose, IconInstagram, IconYoutube, IconChevronDown, IconPlus, IconTrash } from './Icons';
 import { CartItem, SubscriptionInterval, SUBSCRIPTION_INTERVAL_LABELS } from '@/types';
 import { FadeInImage } from './UI';
+import AcceptedCards from './AcceptedCards';
 import { supabase, checkStockAvailability } from '@/lib/supabase';
 import { PRIMARY_NAV, SECONDARY_NAV } from './navigation';
 import { calculateEarnableMiles } from '@/lib/eventMiles';
@@ -281,6 +282,7 @@ export const CartDrawer = ({ isOpen, onClose, cartItems, onRemove, onUpdateQuant
               レジに進む
             </button>
             {riceKeepPurchase.issue && <p className="text-xs leading-relaxed text-red-600">{riceKeepPurchase.issue}</p>}
+            <AcceptedCards />
             <button
               onClick={onClose}
               className="w-full text-sm text-gray-500 hover:text-gray-700 transition-colors"

@@ -6,6 +6,7 @@ import { useProducts } from '@/hooks/useProducts';
 import { Product, SubscriptionInterval, SUBSCRIPTION_INTERVAL_LABELS } from '@/types';
 import { IconChevronDown } from '@/components/Icons';
 import { FadeInImage, LoadingButton } from '@/components/UI';
+import AcceptedCards from '@/components/AcceptedCards';
 import { CartContext } from '@/providers/CartProvider';
 import { supabase, checkStockAvailability, getStockForVariant } from '@/lib/supabase';
 import { isProductPreorder } from '@/lib/productStatus';
@@ -868,6 +869,7 @@ export default function ProductDetailView({ product }: { product: Product }) {
                              ? '定期購入をカートに追加する'
                              : 'カートに追加'}
                          </LoadingButton>
+                         <AcceptedCards />
                          {stockError && (
                            <p className="text-sm text-red-600 mt-2 text-center">{stockError}</p>
                          )}
@@ -930,6 +932,7 @@ export default function ProductDetailView({ product }: { product: Product }) {
                                <span className="absolute right-4 text-lg transition-transform duration-300 group-hover:translate-x-1">→</span>
                              </div>
                            </LoadingButton>
+                           <AcceptedCards />
                            {product.bankTransferDisabled && <p className="text-xs text-gray-600 mt-2">銀行振込 対象外（決済はクレジットカード払いのみとなります）</p>}
                            {stockError && (
                              <p className="text-sm text-red-600 mt-2 text-center">{stockError}</p>

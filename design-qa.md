@@ -335,3 +335,11 @@
 - Result: The full heading fits on one line; body copy, both CTAs, close control, and snooze checkbox remain aligned and usable.
 
 **final result: passed**
+
+## 商品・カートの対応カード表示（2026年12月7日）
+
+- 商品のカート追加ボタンとカート内の「レジに進む」の下に、店舗のStripe決済フォームで確認したVisa、JCB、Mastercard、American Express、Diners Club、Discoverを表示する。
+- 従来コシヒカリ2合×5個の商品で、幅320、390、1440pxのすべてで6ブランドが横一列に収まり、カート追加とチェックアウトへの遷移ができることを確認した。
+- お試しセット、アンバサダー商品、対象のお米をカートに入れた状態のライスキープでも表示を確認した。型チェックと既存テスト277件が通過した。
+- ローカルでのデザイン確認まで完了。本番反映はレビュー後。
+- ロゴにはApache 2.0ライセンスの[SVG Credit Card Payment Icons](https://github.com/aaronfagan/svg-credit-card-payment-icons/tree/6dd023ae32415ed7b01bf809f15a25613a52098c/logo)を使用した。

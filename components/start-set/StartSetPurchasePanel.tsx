@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useState } from 'react';
 import type { Product } from '@/types';
+import AcceptedCards from '@/components/AcceptedCards';
 import { CartContext } from '@/providers/CartProvider';
 import { checkStockAvailability, supabase } from '@/lib/supabase';
 import { isProductSoldOut } from '@/lib/productStatus';
@@ -184,7 +185,7 @@ export default function StartSetPurchasePanel({ product }: { product: Product })
             {soldOut ? '売り切れ' : outsideSalesPeriod ? '販売期間外' : eligibilityLoading ? '購入条件を確認中' : !isLoggedIn ? 'ログインして特典を確認' : 'カートに入れる'}
           </button>
         </div>
-
+        {!soldOut && !outsideSalesPeriod && <AcceptedCards className="mt-3" />}
       </div>
       <StickyPurchaseBar
         title="３品種お試しセット"

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import Link from 'next/link';
 import { Product } from '@/types';
 import { FadeInImage, LoadingButton } from '@/components/UI';
+import AcceptedCards from '@/components/AcceptedCards';
 import { CartContext } from '@/providers/CartProvider';
 import { checkStockAvailability } from '@/lib/supabase';
 
@@ -192,6 +193,7 @@ const AmbassadorProductDetail = () => {
                     </span>
                   </div>
                 </LoadingButton>
+                <AcceptedCards />
                 {stockError && <p className="text-sm text-red-600 mt-2 text-center">{stockError}</p>}
               </div>
 
