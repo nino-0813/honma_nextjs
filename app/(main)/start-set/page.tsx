@@ -1,3 +1,5 @@
+import CustomerReviews from '@/components/CustomerReviews';
+import { productReviewCategory } from '@/lib/reviews';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ProductGallery from '@/components/product/ProductGallery';
@@ -98,7 +100,10 @@ export default async function StartSetPage() {
           {/* 右: 流れる購入パネル */}
           <div className="lg:col-span-5">
             {product ? (
-              <StartSetPurchasePanel product={product} />
+              <>
+                <StartSetPurchasePanel product={product} />
+                <CustomerReviews category={productReviewCategory(product)} />
+              </>
             ) : (
             <div id="purchase-panel">
               <h2 className="text-xl md:text-2xl font-medium text-primary leading-relaxed tracking-wide mb-6">

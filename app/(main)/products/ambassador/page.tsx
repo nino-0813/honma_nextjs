@@ -1,5 +1,6 @@
 'use client';
 
+import CustomerReviews from '@/components/CustomerReviews';
 import React, { useState, useEffect, useContext } from 'react';
 import Link from 'next/link';
 import { Product } from '@/types';
@@ -194,6 +195,7 @@ const AmbassadorProductDetail = () => {
                   </div>
                 </LoadingButton>
                 <AcceptedCards />
+                <CustomerReviews category={'その他'} />
                 {stockError && <p className="text-sm text-red-600 mt-2 text-center">{stockError}</p>}
               </div>
 

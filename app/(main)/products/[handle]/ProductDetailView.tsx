@@ -1,5 +1,7 @@
 'use client';
 
+import CustomerReviews from '@/components/CustomerReviews';
+import { productReviewCategory } from '@/lib/reviews';
 import React, { useState, useEffect, useContext } from 'react';
 import Link from 'next/link';
 import { useProducts } from '@/hooks/useProducts';
@@ -943,6 +945,8 @@ export default function ProductDetailView({ product }: { product: Product }) {
                    );
                  })()}
               </div>
+
+              <CustomerReviews category={productReviewCategory(product)} />
 
               <div className="mt-8 border-t border-gray-200 lg:mt-12 lg:space-y-8 lg:border-t-0">
                 <Link

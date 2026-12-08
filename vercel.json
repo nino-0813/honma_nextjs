@@ -17,6 +17,10 @@
   ],
   "crons": [
     {
+      "path": "/api/review-invitations",
+      "schedule": "0 9 * * *"
+    },
+    {
       "path": "/api/expire-bank-transfers",
       "schedule": "0 15 * * *"
     },

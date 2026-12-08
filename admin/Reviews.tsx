@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { reviewCategories } from '@/lib/reviews';
+import { fetchAllAnalyticsPages } from '@/lib/storeAnalytics';
 import { convertImageToWebP } from '@/lib/imageUtils';
 import { IconPlus, IconTrash, IconEdit, IconLoader2 } from '@/components/Icons';
 import { LoadingButton } from '@/components/UI';
@@ -11,7 +13,8 @@ interface Review {
   name: string;
   role: string | null;
   comment: string;
-  rating: number;
+  rating: number | null;
+  category: string;
   date: string;
   product_name: string | null;
   images: string[] | null;
@@ -27,13 +30,16 @@ const Reviews = () => {
   const [editingReview, setEditingReview] = useState<Review | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [filter, setFilter] = useState('すべて');
+  const [selected, setSelected] = useState<string[]>([]);
+  const [deleting, setDeleting] = useState(false);
+  const visible = reviews.filter(review => filter === 'すべて' || review.category === filter);
   const [uploading, setUploading] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     role: '',
     comment: '',
-    rating: 5,
+    rating: null as number | null,
     date: new Date().toISOString().split('T')[0],
     product_name: '',
     images: [] as string[],
@@ -54,13 +60,11 @@ const Reviews = () => {
     try {
       setLoading(true);
       setError(null);
-      const { data, error: fetchError } = await supabase
-        .from('reviews')
-        .select('*')
-        .order('date', { ascending: false });
-
-      if (fetchError) throw fetchError;
-      setReviews((data || []) as Review[]);
+      const client = supabase;
+      const data = await fetchAllAnalyticsPages<Review>((from, to) => client.from('reviews')
+        .select('*', { count: 'exact' }).order('date', { ascending: false })
+        .order('created_at', { ascending: false }).order('id').range(from, to));
+      setReviews(data);
     } catch (err: any) {
       console.error('レビュー取得エラー:', err);
       setError(err.message || 'レビューの取得に失敗しました');
@@ -82,20 +86,12 @@ const Reviews = () => {
         images: formData.images.length > 0 ? formData.images : null,
       };
 
-      if (editingReview) {
-        const { error: updateError } = await supabase
-          .from('reviews')
-          .update(reviewData)
-          .eq('id', editingReview.id);
-        if (updateError) throw updateError;
-      } else {
-        const { error: insertError } = await supabase.from('reviews').insert([reviewData]);
-        if (insertError) throw insertError;
-      }
-
+      if (!editingReview) return;
+      const { error } = await supabase.from('reviews').update(reviewData).eq('id', editingReview.id);
+      if (error) throw error;
       await fetchReviews();
       resetForm();
-      alert(editingReview ? 'レビューを更新しました' : 'レビューを追加しました');
+      alert('レビューを更新しました');
     } catch (err: any) {
       console.error('レビュー保存エラー:', err);
       alert(`保存に失敗しました: ${err.message}`);
@@ -104,21 +100,17 @@ const Reviews = () => {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('このレビューを削除しますか？')) return;
-    if (!supabase) return;
-
-    setDeletingId(id);
+  const handleDelete = async () => {
+    if (!supabase || deleting || !selected.length || !confirm(`選択した${selected.length}件のレビューを削除しますか？`)) return;
+    setDeleting(true);
     try {
-      const { error: deleteError } = await supabase.from('reviews').delete().eq('id', id);
-      if (deleteError) throw deleteError;
+      const { error } = await supabase.rpc('delete_selected_reviews', { review_ids: selected });
+      if (error) throw error;
+      setSelected([]);
+      resetForm();
       await fetchReviews();
-    } catch (err: any) {
-      console.error('レビュー削除エラー:', err);
-      alert(`削除に失敗しました: ${err.message}`);
-    } finally {
-      setDeletingId(null);
-    }
+    } catch (error: any) { alert(error.message || '削除に失敗しました'); }
+    finally { setDeleting(false); }
   };
 
   const uploadImageToStorage = async (file: File): Promise<string> => {
@@ -186,7 +178,7 @@ const Reviews = () => {
       name: '',
       role: '',
       comment: '',
-      rating: 5,
+      rating: null as number | null,
       date: new Date().toISOString().split('T')[0],
       product_name: '',
       images: [],
@@ -213,17 +205,12 @@ const Reviews = () => {
     <>
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-xl font-semibold text-gray-900">レビュー管理</h1>
-        <button
-          onClick={() => {
-            resetForm();
-            setShowForm(true);
-          }}
-          className="bg-black text-white px-6 py-2 rounded-md text-sm font-medium hover:bg-gray-800 transition-all shadow-sm hover:shadow flex items-center gap-2"
-        >
-          <IconPlus className="w-4 h-4" />
-          レビューを追加
-        </button>
+        <button type="button" onClick={handleDelete} disabled={!selected.length || deleting}
+          className="rounded bg-red-700 px-4 py-2 text-white disabled:opacity-40">削除（{selected.length}件）</button>
       </div>
+      <div className="mb-4 flex flex-wrap gap-2">{['すべて', ...reviewCategories].map(value =>
+        <button key={value} aria-pressed={value === filter} disabled={deleting} onClick={() => { setFilter(value); setSelected([]); }}
+          className={value === filter ? 'rounded bg-gray-800 px-3 py-2 text-white' : 'rounded border px-3 py-2'}>{value}</button>)}</div>
 
       {error && (
         <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
@@ -234,7 +221,7 @@ const Reviews = () => {
       {showForm && (
         <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm mb-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">
-            {editingReview ? 'レビューを編集' : 'レビューを追加'}
+            レビューを編集
           </h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -273,16 +260,15 @@ const Reviews = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">評価 *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">評価</label>
                 <input
                   type="number"
                   min="0"
                   max="5"
                   step="0.1"
-                  value={formData.rating}
-                  onChange={(e) => setFormData({ ...formData, rating: parseFloat(e.target.value) })}
+                  value={formData.rating ?? ''}
+                  onChange={(e) => setFormData({ ...formData, rating: e.target.value ? Number(e.target.value) : null })}
                   className="w-full p-2 border border-gray-200 rounded-lg focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
-                  required
                 />
               </div>
               <div>
@@ -382,7 +368,7 @@ const Reviews = () => {
                 loading={saving}
                 className="bg-black text-white px-6 py-2 rounded-md text-sm font-medium hover:bg-gray-800 transition-all"
               >
-                {editingReview ? '更新する' : '追加する'}
+                {'更新する'}
               </LoadingButton>
               <button
                 type="button"
@@ -397,17 +383,20 @@ const Reviews = () => {
       )}
 
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        {reviews.length === 0 ? (
+        {visible.length === 0 ? (
           <div className="p-12 text-center text-gray-500">
             <p>レビューがありません</p>
           </div>
         ) : (
           <div className="divide-y divide-gray-100">
-            {reviews.map((review) => (
+            {visible.map((review) => (
               <div key={review.id} className="p-6 hover:bg-gray-50 transition-colors">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
+                      <input type="checkbox" aria-label={review.name + 'のレビューを選択'} disabled={deleting}
+                        checked={selected.includes(review.id)} onChange={event => setSelected(ids => event.target.checked ? [...ids, review.id] : ids.filter(id => id !== review.id))} />
+                      <span className="text-xs text-gray-500">{review.category}</span>
                       <h3 className="font-medium text-gray-900">{review.name}</h3>
                       {review.role && <span className="text-xs text-gray-500">({review.role})</span>}
                       <span className="text-xs text-gray-400">{review.date}</span>
@@ -424,8 +413,8 @@ const Reviews = () => {
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mb-2">
-                      <div className="flex">{renderStars(review.rating)}</div>
-                      <span className="text-sm font-medium text-gray-700">{review.rating.toFixed(1)}</span>
+                      {review.rating != null && <div className="flex">{renderStars(review.rating)}</div>}
+                      <span className="text-sm font-medium text-gray-700">{review.rating?.toFixed(1)}</span>
                       {review.product_name && <span className="text-xs text-gray-500">・{review.product_name}</span>}
                     </div>
                     <p className="text-sm text-gray-600 leading-relaxed mb-3">{review.comment}</p>
@@ -447,17 +436,7 @@ const Reviews = () => {
                     >
                       <IconEdit className="w-4 h-4" />
                     </button>
-                    <button
-                      onClick={() => handleDelete(review.id)}
-                      disabled={deletingId === review.id}
-                      className="p-2 hover:bg-red-50 rounded transition-colors text-gray-500 hover:text-red-500 disabled:opacity-50"
-                    >
-                      {deletingId === review.id ? (
-                        <IconLoader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <IconTrash className="w-4 h-4" />
-                      )}
-                    </button>
+
                   </div>
                 </div>
               </div>

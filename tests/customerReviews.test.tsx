@@ -1,0 +1,61 @@
+import React from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import CustomerReviews from '../components/CustomerReviews';
+import ReviewForm from '../app/(main)/reviews/new/page';
+import AdminReviews from '../admin/Reviews';
+
+const mock = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }));
+vi.mock('@/lib/supabase', () => ({ supabase: mock }));
+vi.mock('next/link', () => ({ default: ({ children, ...props }: any) => <a {...props}>{children}</a> }));
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+it('publishes an anonymous review from the form, filters it, then removes only the confirmed selection', async () => {
+  const rows = [{ id: 'old', category: 'その他', name: '既存', comment: '以前の投稿', rating: 5, date: '2026-11-01', status: 'published' }];
+  mock.from.mockImplementation(() => {
+    const filters: Record<string, string> = {};
+    const q = { select: () => q, order: () => q, eq: (key: string, value: string) => { filters[key] = value; return q; },
+      range: async (first: number, last: number) => {
+        const matches = rows.filter(row => Object.entries(filters).every(([key, value]) => (row as any)[key] === value));
+        return { data: matches.slice(first, last + 1), count: matches.length, error: null };
+      } };
+    return q;
+  });
+  mock.rpc.mockImplementation(async (_: string, args: { review_ids: string[] }) => {
+    for (const id of args.review_ids) rows.splice(rows.findIndex(row => row.id === id), 1);
+    return { error: null };
+  });
+  vi.stubGlobal('fetch', vi.fn(async (url, options) => {
+    expect(url).toBe('/api/reviews');
+    const data = options.body as FormData;
+    expect(data.get('name')).toBe('');
+    rows.push({ id: String(data.get('id')), category: String(data.get('category')), comment: String(data.get('comment')),
+      name: '匿名', date: '2026-12-08', status: 'published', rating: null as any });
+    return { ok: true };
+  }));
+  const form = render(<ReviewForm />);
+  fireEvent.change(screen.getByLabelText(/カテゴリー/), { target: { value: '亀の尾' } });
+  fireEvent.change(screen.getByLabelText(/メッセージ/), { target: { value: '香りのよいお米' } });
+  fireEvent.click(screen.getByRole('button', { name: 'レビューを公開する' }));
+  expect((await screen.findByRole('link', { name: 'レビューを見る' })).getAttribute('href')).toBe('/reviews');
+  form.unmount();
+  const list = render(<CustomerReviews />);
+  await screen.findByText('香りのよいお米');
+  fireEvent.click(screen.getByRole('button', { name: '亀の尾' }));
+  await screen.findByText('匿名');
+  expect(screen.queryByText('以前の投稿')).toBeNull();
+  list.unmount();
+  const admin = render(<AdminReviews />);
+  const selected = await screen.findByLabelText('匿名のレビューを選択');
+  fireEvent.click(selected);
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+  fireEvent.click(screen.getByRole('button', { name: '削除（1件）' }));
+  expect(confirm).toHaveBeenCalledWith(expect.stringContaining('1件'));
+  expect(rows).toHaveLength(2);
+  fireEvent.click(screen.getByRole('button', { name: '削除（1件）' }));
+  await waitFor(() => expect(screen.queryByText('香りのよいお米')).toBeNull());
+  admin.unmount();
+  render(<CustomerReviews />);
+  await screen.findByText('以前の投稿');
+  expect(screen.queryByText('香りのよいお米')).toBeNull();
+});

@@ -394,6 +394,7 @@ const Orders = () => {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.error || '発送通知メールの送信に失敗しました');
+      if (data?.warning) alert(data.warning);
       return true;
     } catch (e: any) {
       console.error('発送通知メールの送信に失敗しました:', e);
