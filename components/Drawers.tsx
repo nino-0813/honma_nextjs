@@ -350,6 +350,7 @@ export const MenuDrawer = ({ isOpen, onClose }: { isOpen: boolean; onClose: () =
           <button onClick={handleLoginClick} className="block w-full py-2.5 text-left transition-colors hover:text-gray-500 md:border-b md:border-gray-100 md:py-4">
             マイページ
           </button>
+          <button onClick={() => navigate('/reviews')} className="block w-full py-2.5 text-left hover:text-gray-500 md:py-4">お客様のレビュー</button>
         </nav>
 
         <div className="mt-6 flex justify-center gap-8 pt-5 md:mt-8 md:border-t md:border-gray-100 md:pt-8">

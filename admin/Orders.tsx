@@ -1,5 +1,7 @@
 'use client';
 
+import { readAll } from '@/lib/loadStoreAnalytics';
+import { PRODUCT_CATEGORIES, UNKNOWN_ORDER_CATEGORY, matchesOrderCategories, type CatalogCategories } from '@/lib/productCategories';
 import { RICE_POSTAGE_DISCOUNT_LABEL } from '@/lib/riceShippingCoupon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -234,6 +236,9 @@ const Orders = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [statusFilter, setStatusFilter] = useState<MappedStatus>('all');
   const [paymentFilter, setPaymentFilter] = useState<PaymentStatusFilter>('all');
+  const [catalog, setCatalog] = useState<Map<string, CatalogCategories> | null>(null);
+  const [categoryLoadError, setCategoryLoadError] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<string[]>([]);
   const [patternFilter, setPatternFilter] = useState<PurchasePatternFilter>('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -304,6 +309,19 @@ const Orders = () => {
       setLoading(true);
       setError(null);
       setShipmentReview([]);
+      const loadCatalog = async () => {
+        try {
+          const products = await readAll<CatalogCategories & { id: string }>(client, 'products', 'id,handle,category,categories');
+          if (version !== loadVersion.current) return;
+          setCatalog(new Map(products.map(product => [product.id, product])));
+          setCategoryLoadError(false);
+        } catch {
+          if (version !== loadVersion.current) return;
+          setCategoryLoadError(true);
+          setCategoryFilter([]);
+        }
+      };
+      void loadCatalog();
       if (shipmentSelectionKey) {
         setOrders([]); // Invalid/expired handoffs must never fall back to all orders.
         const selection = parseShipmentHandoff(sessionStorage.getItem(`ikevege:shipment:${shipmentSelectionKey}`));
@@ -396,6 +414,7 @@ const Orders = () => {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.error || '発送通知メールの送信に失敗しました');
+      if (data?.warning) alert(data.warning);
       return true;
     } catch (e: any) {
       console.error('発送通知メールの送信に失敗しました:', e);
@@ -679,6 +698,7 @@ const Orders = () => {
       }
       if (statusFilter !== 'all' && getMappedStatus(order.order_status) !== statusFilter) return false;
       if (paymentFilter !== 'all' && order.payment_status !== paymentFilter) return false;
+      if (catalog && !matchesOrderCategories(order.order_items || [], categoryFilter, catalog)) return false;
       if (patternFilter !== 'all') {
         const isSubscriptionOrder = Boolean(order.stripe_subscription_id || order.subscription_interval);
         if (patternFilter === 'subscription' && !isSubscriptionOrder) return false;
@@ -694,7 +714,7 @@ const Orders = () => {
       }
       return true;
     });
-  }, [orders, exactOrderId, searchQuery, statusFilter, paymentFilter, patternFilter, dateFrom, dateTo]);
+  }, [orders, exactOrderId, searchQuery, statusFilter, paymentFilter, patternFilter, categoryFilter, catalog, dateFrom, dateTo]);
 
   const stats = useMemo(
     () => ({
@@ -1185,7 +1205,7 @@ const Orders = () => {
                 className="px-4 py-2.5 border border-gray-200 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors bg-white"
               >
                 <IconFilter className="w-4 h-4" />
-                フィルター
+                フィルター{categoryFilter.length > 0 && `（カテゴリー${categoryFilter.length}件）`}
               </button>
             </div>
 
@@ -1249,6 +1269,23 @@ const Orders = () => {
                     className="w-full p-2 border border-gray-200 rounded-md bg-white text-sm"
                   />
                 </div>
+                <fieldset disabled={categoryLoadError || catalog === null} className="md:col-span-4">
+                  <legend className="text-sm font-medium text-gray-700 mb-2">カテゴリー</legend>
+                  <div className="flex flex-wrap gap-x-5 gap-y-2">
+                    {[...PRODUCT_CATEGORIES.map(category => category.id), UNKNOWN_ORDER_CATEGORY].map(category => (
+                      <label key={category} className="inline-flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={categoryFilter.includes(category)} onChange={event => {
+                          const checked = event.target.checked;
+                          setCategoryFilter(previous => checked ? [...previous, category] : previous.filter(id => id !== category));
+                          setSelectedIds(new Set());
+                        }} />
+                        {category}
+                      </label>
+                    ))}
+                  </div>
+                  {categoryLoadError && <p role="alert" className="text-sm text-red-700">商品カテゴリーの取得に失敗しました。注文を全カテゴリー対象で表示しています。更新して再試行してください。</p>}
+                  <p className="mt-2 text-xs text-gray-500">未選択で全件、複数選択でいずれかを含む注文を表示します。</p>
+                </fieldset>
               </div>
             )}
 
@@ -1287,7 +1324,7 @@ const Orders = () => {
 
           {filteredOrders.length === 0 ? (
             <div className="p-12 text-center text-gray-500">
-              {searchQuery || statusFilter !== 'all' || paymentFilter !== 'all' || patternFilter !== 'all' || dateFrom || dateTo
+              {searchQuery || statusFilter !== 'all' || paymentFilter !== 'all' || patternFilter !== 'all' || categoryFilter.length > 0 || dateFrom || dateTo
                 ? '検索条件に一致する注文はありません。'
                 : '注文はまだありません。'}
             </div>

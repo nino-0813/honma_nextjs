@@ -1,3 +1,5 @@
+import CustomerReviews from '@/components/CustomerReviews';
+import { productReviewCategory } from '@/lib/reviews';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -35,7 +37,10 @@ export default async function RiceKeepPage() {
             <p>これまで冷蔵が必須だったお米保存の常識を覆し、「新米のまま備蓄」を可能にしてくれます。</p>
           </div>
           {product ? (
-            <RiceKeepPurchasePanel product={product} />
+            <>
+              <RiceKeepPurchasePanel product={product} />
+              <CustomerReviews category={productReviewCategory(product)} />
+            </>
           ) : (
             <p className="mt-10 rounded-sm bg-gray-50 p-5 text-sm leading-loose text-gray-600">現在はご購入いただけません。</p>
           )}

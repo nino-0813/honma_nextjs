@@ -1,5 +1,6 @@
 'use client';
 
+import { cleanReferrerName } from '@/lib/customerReferrers';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -102,6 +103,28 @@ const downloadText = (filename: string, text: string) => {
 };
 
 const CustomerList = () => {
+  const [addingReferrer, setAddingReferrer] = useState(false);
+  const [newReferrer, setNewReferrer] = useState('');
+  const [savingReferrer, setSavingReferrer] = useState(false);
+  const [referrerFeedback, setReferrerFeedback] = useState('');
+  const addReferrer = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const name = cleanReferrerName(newReferrer);
+    if (!name || !supabase || savingReferrer) return;
+    setSavingReferrer(true);
+    setReferrerFeedback('');
+    try {
+      const { error } = await supabase.from('customer_referrers').insert({ display_name: name });
+      if (error) {
+        setReferrerFeedback(error.code === '23505' ? 'この紹介者はすでに登録されています。' : '紹介者を追加できませんでした。');
+        return;
+      }
+      setReferrerFeedback(`${name}さんを紹介者に追加しました。`);
+      setNewReferrer('');
+      setAddingReferrer(false);
+    } catch { setReferrerFeedback('紹介者を追加できませんでした。'); }
+    finally { setSavingReferrer(false); }
+  };
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -299,6 +322,11 @@ const CustomerList = () => {
             <IconRefreshCw className="w-4 h-4" />
             更新
           </button>
+          <button type="button" aria-expanded={addingReferrer}
+            onClick={() => { setAddingReferrer(!addingReferrer); setReferrerFeedback(''); }}
+            className="px-4 py-2 border border-gray-300 rounded-md bg-white text-sm font-medium">
+            紹介者追加
+          </button>
           <Link
             href="/admin/customer-list/new"
             className="flex items-center gap-2 px-4 py-2 bg-emerald-700 text-white text-sm font-medium rounded-md hover:bg-emerald-800 transition-all shadow-sm"
@@ -309,6 +337,20 @@ const CustomerList = () => {
         </div>
       </div>
 
+      {addingReferrer && (
+        <form onSubmit={addReferrer} className="mb-4 flex flex-wrap items-end gap-3 rounded-lg border bg-white p-4">
+          <label className="text-sm font-medium">紹介者氏名
+            <input autoFocus required maxLength={100} value={newReferrer} onChange={e => setNewReferrer(e.target.value)}
+              className="block mt-1 rounded border px-3 py-2" />
+          </label>
+          <button type="submit" disabled={savingReferrer || !cleanReferrerName(newReferrer)}
+            className="rounded bg-emerald-700 px-4 py-2 text-sm text-white disabled:opacity-50">登録</button>
+          <button type="button" disabled={savingReferrer}
+            onClick={() => { setAddingReferrer(false); setNewReferrer(''); setReferrerFeedback(''); }}
+            className="px-2 py-2 text-sm">キャンセル</button>
+        </form>
+      )}
+      {referrerFeedback && <p role="status" className="mb-4 text-sm">{referrerFeedback}</p>}
       <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white rounded-lg border border-gray-200 p-6">

@@ -15,6 +15,7 @@ import {
   IconGripVertical,
 } from '@/components/Icons';
 import { convertImageToWebP } from '@/lib/imageUtils';
+import { PRODUCT_CATEGORIES as CATEGORIES, catalogCategories } from '@/lib/productCategories';
 import { LoadingButton } from '@/components/UI';
 import type { ShippingMethod, SubscriptionInterval } from '@/types';
 import { SUBSCRIPTION_INTERVAL_LABELS } from '@/types';
@@ -29,20 +30,7 @@ const SUBSCRIPTION_INTERVAL_OPTIONS: SubscriptionInterval[] = [
   'annual',
 ];
 
-const CATEGORIES = [
-  { id: 'お米', name: 'お米', subcategories: [
-    { value: 'コシヒカリ', label: 'コシヒカリ' },
-    { value: '亀の尾', label: '亀の尾' },
-    { value: 'にこまる', label: 'にこまる' },
-    { value: '年間契約', label: '年間契約' },
-    { value: 'スタートセット', label: 'お試しセット' },
-  ] },
-  { id: '原木しいたけ', name: '原木しいたけ', subcategories: [] },
-  { id: 'Crescentmoon', name: 'Crescentmoon', subcategories: [] },
-  { id: 'ワケあり', name: 'ワケあり', subcategories: [] },
-  { id: 'チケット', name: 'チケット', subcategories: [] },
-  { id: 'その他', name: 'その他', subcategories: [] },
-];
+
 
 type VariationOption = {
   id: string;
@@ -195,16 +183,10 @@ const ProductEditor = () => {
       setTitle(data.title ?? '');
       setPrice(String(data.price ?? ''));
       setTaxRate(data.tax_rate === 8 ? '8' : '10');
-      const loadedCategories = data.handle === 'sadonko-donko'
-        ? ['原木しいたけ']
-        : Array.isArray(data.categories) && data.categories.length > 0
-          ? data.categories
-          : data.category
-            ? [data.category]
-            : ['お米'];
+      const loadedCategories = catalogCategories(data);
       const loadedSubcategories =
         Array.isArray(data.subcategories) && data.subcategories.length > 0 ? data.subcategories : data.subcategory ? [data.subcategory] : [];
-      setCategories([...new Set<string>(loadedCategories.map((category: string) => category === '訳あり' ? 'ワケあり' : category))]);
+      setCategories(loadedCategories.length ? loadedCategories : ['お米']);
       setSubcategories(loadedSubcategories);
       setDescription(data.description ?? '');
       setHandle(data.handle ?? '');

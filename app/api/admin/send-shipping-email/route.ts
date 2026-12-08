@@ -96,6 +96,13 @@ export async function POST(request: Request) {
       },
     ];
 
+    let invitation = false;
+    if (Number(process.env.BREVO_REVIEW_TEMPLATE_ID) > 0) {
+      const prepared = await supabaseAdmin.rpc('prepare_review_invitation', { item: orderItemId });
+      if (prepared.error) throw new Error('レビュー依頼の予約を準備できませんでした。発送通知を再試行してください。');
+      invitation = prepared.data === true;
+    }
+
     const result = await sendBrevoEmail({
       to: [{ email: order.email, name: customerName }],
       templateId: SHIPPING_TEMPLATE_ID,
@@ -111,6 +118,14 @@ export async function POST(request: Request) {
       },
     });
 
+    if (invitation) {
+      const { error } = await supabaseAdmin.from('review_invitations').update({ notified_at: new Date().toISOString() })
+        .eq('order_id', order.id).is('notified_at', null);
+      if (error) {
+        console.error('Shipping notification delivered; review invitation needs reconciliation', order.id);
+        return NextResponse.json({ ok: true, messageId: result.messageId, warning: '発送通知は送信済みです。レビュー依頼の予約状況を確認してください。' });
+      }
+    }
     return NextResponse.json({ ok: true, messageId: result.messageId });
   } catch (error: any) {
     console.error('[ShippingMail] send failed:', error);

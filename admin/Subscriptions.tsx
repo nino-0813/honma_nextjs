@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { SUBSCRIPTION_INTERVAL_LABELS, SubscriptionInterval } from '@/types';
 import { computeNextShippingDate, formatJapaneseDate } from '@/lib/subscriptionShipping';
+import { enrichCustomers, normalizedEmail } from '@/lib/adminCustomerData';
 import { fetchAllAnalyticsPages } from '@/lib/storeAnalytics';
 import { nextShipmentProduct, csvText, jstDay } from '@/lib/adminShipmentData';
 import SubscriptionAnnualSummary from './SubscriptionAnnualSummary';
@@ -24,6 +25,7 @@ interface AdminSubscriptionRow {
   canceled_at: string | null;
   created_at: string;
   updated_at: string;
+  referrer_name?: string;
   customer_name?: string | null;
 }
 
@@ -97,20 +99,31 @@ const Subscriptions: React.FC = () => {
         new Set(subscriptionRows.map((row) => row.auth_user_id).filter((id): id is string => Boolean(id)))
       );
 
-      const [linkedOrdersRes, profilesRes, sourceOrdersRes] = await Promise.all([
+      const [linkedOrdersRes, profilesRes, sourceOrdersRes, customers] = await Promise.all([
         subscriptionIds.length > 0
           ? fetchAllAnalyticsPages<any>((from, to) => client.from('orders')
               .select('*,order_items(*)', { count: 'exact' }).in('stripe_subscription_id', subscriptionIds)
               .order('id').range(from, to)).then(data => ({ data, error: null }), error => ({ data: [], error }))
           : Promise.resolve({ data: [], error: null }),
         authUserIds.length > 0
-          ? supabase.from('profiles').select('id, first_name, last_name').in('id', authUserIds)
+          ? supabase.from('profiles').select('id, email, first_name, last_name').in('id', authUserIds)
           : Promise.resolve({ data: [], error: null }),
         sourceOrderIds.length > 0
           ? fetchAllAnalyticsPages<any>((from, to) => client.from('orders').select('*,order_items(*)', { count: 'exact' }).in('id', sourceOrderIds).order('id').range(from,to))
               .then(data => ({ data, error: null }), error => ({ data: [], error }))
           : Promise.resolve({ data: [], error: null }),
+        fetchAllAnalyticsPages<any>((from, to) => client.from('customers')
+          .select('id,email,first_name,last_name,referrer_name,referred_by_customer_id', { count: 'exact' }).order('id').range(from, to))
+          .catch(() => null),
       ]);
+      const referrers = new Map<string, string>();
+      for (const customer of enrichCustomers(customers || [], [], null, [], [])) {
+        const email = normalizedEmail(customer.email);
+        if (!email || email === 'unknown@example.com' || !customer.referrer_name) continue;
+        const previous = referrers.get(email);
+        referrers.set(email, previous && previous !== customer.referrer_name ? '要確認（顧客情報が複数あります）' : customer.referrer_name);
+      }
+      const profileEmails = new Map((profilesRes.data || []).map(profile => [profile.id, normalizedEmail(profile.email)]));
       const ordersRes = { data: [...new Map([...linkedOrdersRes.data, ...sourceOrdersRes.data].map(order => [order.id, order])).values()], error: linkedOrdersRes.error || sourceOrdersRes.error };
 
       if (ordersRes.error) {
@@ -139,6 +152,7 @@ const Subscriptions: React.FC = () => {
       setSubs(
         subscriptionRows.map((row) => ({
           ...row,
+          referrer_name: customers === null ? '取得失敗' : referrers.get(normalizedEmail(row.email)) || referrers.get(profileEmails.get(row.auth_user_id) || ''),
           customer_name:
             namesBySubscriptionId.get(row.stripe_subscription_id) ||
             (row.auth_user_id ? namesByUserId.get(row.auth_user_id) : null) ||
@@ -395,7 +409,7 @@ const Subscriptions: React.FC = () => {
   return (
     <>
       <div className="p-6 space-y-6">
-        <SubscriptionAnnualSummary orders={allOrders} />
+        {productLoadError ? <p role="alert">注文を取得できないため発送量を集計できません。</p> : <SubscriptionAnnualSummary orders={allOrders} contracts={subs} />}
         {/* ヘッダー: 統計 */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           {[
@@ -491,6 +505,7 @@ const Subscriptions: React.FC = () => {
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
                   <th className="text-left px-4 py-3 font-medium text-gray-700">顧客</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-700">紹介者氏名</th>
                   <th className="text-left px-4 py-3 font-medium text-gray-700">商品・精米区分・重量</th>
                   <th className="text-left px-4 py-3 font-medium text-gray-700">ステータス</th>
                   <th className="text-left px-4 py-3 font-medium text-gray-700">配送頻度</th>
@@ -529,6 +544,7 @@ const Subscriptions: React.FC = () => {
                             <div className="text-xs text-gray-500 mt-0.5">{sub.email}</div>
                           )}
                         </td>
+                        <td className="px-4 py-3 text-sm">{sub.referrer_name || '—'}</td>
                         <td className="px-4 py-3 font-mono text-xs text-gray-600">
                           {nextShipmentProduct(sub, allOrders)}
                         </td>

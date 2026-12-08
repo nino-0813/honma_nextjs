@@ -59,6 +59,7 @@ const Testimonials = () => {
         .from('reviews')
         .select('*')
         .eq('status', 'published')
+        .not('rating', 'is', null)
         .order('date', { ascending: false });
 
       if (error) {

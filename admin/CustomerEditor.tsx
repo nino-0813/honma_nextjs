@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { IconArrowLeft, IconTrash, IconPlus } from '@/components/Icons';
 import { LoadingButton } from '@/components/UI';
-import { registeredAddress } from '@/lib/adminCustomerData';
+import { referrerNameKey, selectReferrerFields, type ReferrerOption } from '@/lib/customerReferrers';
+import { registeredAddress, customerFullName } from '@/lib/adminCustomerData';
 
 const TARGET_CATEGORIES = [
   'プロダクト（美味しさ）',
@@ -68,6 +69,26 @@ const CustomerEditor = () => {
   const [snsAccounts, setSnsAccounts] = useState<SnsRow[]>([]);
   const [newsletterOptIn, setNewsletterOptIn] = useState(false);
   const [referrerName, setReferrerName] = useState('');
+  const [referrerOptions, setReferrerOptions] = useState<ReferrerOption[]>([]);
+  const [referrersReady, setReferrersReady] = useState(false);
+  const [referrerError, setReferrerError] = useState('');
+  const [referrerChanged, setReferrerChanged] = useState(false);
+  const [linkedReferrerId, setLinkedReferrerId] = useState<string | null>(null);
+  const selectedReferrer = (!referrerChanged && linkedReferrerId
+    ? referrerOptions.find(option => option.customer_id === linkedReferrerId)
+    : undefined) ?? referrerOptions.find(option => referrerNameKey(option.display_name) === referrerNameKey(referrerName));
+  useEffect(() => {
+    let active = true;
+    async function loadOptions() {
+      if (!supabase) return;
+      const { data, error } = await supabase.rpc('admin_referrer_options');
+      if (!active) return;
+      if (error) setReferrerError('紹介者一覧を取得できませんでした。ページを再読み込みしてください。');
+      else { setReferrerOptions(data || []); setReferrersReady(true); }
+    }
+    void loadOptions();
+    return () => { active = false; };
+  }, []);
   const [referralCode, setReferralCode] = useState('');
   const [copied, setCopied] = useState(false);
   const [address, setAddress] = useState<string | null>(null);
@@ -138,7 +159,14 @@ const CustomerEditor = () => {
         setLatestPurchaseRiceDate(c.latest_purchase_rice_date || '');
         setLatestPurchaseShiitakeDate(c.latest_purchase_shiitake_date || '');
         setNewsletterOptIn(Boolean(c.newsletter_opt_in));
-        setReferrerName(c.referrer_name || '');
+        setLinkedReferrerId(c.referred_by_customer_id || null);
+        setReferrerChanged(false);
+        let currentReferrer = c.referrer_name || '';
+        if (c.referred_by_customer_id) {
+          const { data: linked } = await client.from('customers').select('first_name,last_name').eq('id', c.referred_by_customer_id).maybeSingle();
+          if (linked) currentReferrer = customerFullName(linked);
+        }
+        setReferrerName(currentReferrer);
         setReferralCode(c.referral_code || '');
 
         const { data: sns, error: snsErr } = await client
@@ -236,7 +264,7 @@ const CustomerEditor = () => {
         latest_purchase_rice_date: latestPurchaseRiceDate || null,
         latest_purchase_shiitake_date: latestPurchaseShiitakeDate || null,
         newsletter_opt_in: newsletterOptIn,
-        referrer_name: referrerName.trim() || null,
+        ...selectReferrerFields(referrerChanged, selectedReferrer, id),
         updated_at: now,
       };
 
@@ -540,13 +568,21 @@ const CustomerEditor = () => {
             <span className="text-sm text-gray-700">メルマガ許可あり</span>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">紹介者氏名</label>
-            <input
-              value={referrerName}
-              onChange={(e) => setReferrerName(e.target.value)}
-              className="w-full p-3 border border-gray-200 rounded-lg bg-white"
-              placeholder="例）鈴木花子"
-            />
+            <label htmlFor="customer-referrer" className="block text-sm font-medium text-gray-700 mb-2">紹介者氏名</label>
+            <select id="customer-referrer" disabled={!referrersReady}
+              value={selectedReferrer?.id ?? (referrerName || (!referrerChanged && linkedReferrerId) ? 'existing' : '')}
+              onChange={event => {
+                const option = referrerOptions.find(row => row.id === event.target.value);
+                setReferrerName(option?.display_name || '');
+                setReferrerChanged(true);
+              }}
+              className="w-full p-3 border border-gray-200 rounded-lg bg-white">
+              <option value="">紹介者なし</option>
+              {!selectedReferrer && !referrerChanged && (referrerName || linkedReferrerId) &&
+                <option value="existing" disabled>{referrerName || '氏名未確認'}（現在の登録）</option>}
+              {referrerOptions.map(option => <option key={option.id} value={option.id}>{option.display_name}</option>)}
+            </select>
+            {referrerError && <p role="alert" className="mt-1 text-sm text-red-700">{referrerError}</p>}
           </div>
         </div>
 
