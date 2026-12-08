@@ -73,10 +73,13 @@ const CustomerEditor = () => {
   const [referrersReady, setReferrersReady] = useState(false);
   const [referrerError, setReferrerError] = useState('');
   const [referrerChanged, setReferrerChanged] = useState(false);
+  const [directoryId, setDirectoryId] = useState<string | null>(null);
   const [linkedReferrerId, setLinkedReferrerId] = useState<string | null>(null);
-  const selectedReferrer = (!referrerChanged && linkedReferrerId
-    ? referrerOptions.find(option => option.customer_id === linkedReferrerId)
-    : undefined) ?? referrerOptions.find(option => referrerNameKey(option.display_name) === referrerNameKey(referrerName));
+  const linkedOption = !referrerChanged && linkedReferrerId
+    ? referrerOptions.find(option => option.customer_id === linkedReferrerId) : undefined;
+  const selectedReferrer = directoryId
+    ? referrerOptions.find(option => option.id === directoryId)
+    : linkedOption ?? referrerOptions.find(option => referrerNameKey(option.display_name) === referrerNameKey(referrerName));
   useEffect(() => {
     let active = true;
     async function loadOptions() {
@@ -159,10 +162,11 @@ const CustomerEditor = () => {
         setLatestPurchaseRiceDate(c.latest_purchase_rice_date || '');
         setLatestPurchaseShiitakeDate(c.latest_purchase_shiitake_date || '');
         setNewsletterOptIn(Boolean(c.newsletter_opt_in));
+        setDirectoryId(c.directory_referrer_id || null);
         setLinkedReferrerId(c.referred_by_customer_id || null);
         setReferrerChanged(false);
         let currentReferrer = c.referrer_name || '';
-        if (c.referred_by_customer_id) {
+        if (!c.directory_referrer_id && c.referred_by_customer_id) {
           const { data: linked } = await client.from('customers').select('first_name,last_name').eq('id', c.referred_by_customer_id).maybeSingle();
           if (linked) currentReferrer = customerFullName(linked);
         }
@@ -573,6 +577,7 @@ const CustomerEditor = () => {
               value={selectedReferrer?.id ?? (referrerName || (!referrerChanged && linkedReferrerId) ? 'existing' : '')}
               onChange={event => {
                 const option = referrerOptions.find(row => row.id === event.target.value);
+                setDirectoryId(option?.id || null);
                 setReferrerName(option?.display_name || '');
                 setReferrerChanged(true);
               }}

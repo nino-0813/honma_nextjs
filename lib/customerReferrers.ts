@@ -8,5 +8,5 @@ export function selectReferrerFields(
 ) {
   if (!changed) return {};
   if (customerId && selected?.customer_id === customerId) throw new Error('ご本人を紹介者に指定することはできません。');
-  return { referrer_name: selected?.display_name ?? null, referred_by_customer_id: selected?.customer_id ?? null };
+  return { directory_referrer_id: selected?.id ?? null, referrer_name: selected?.display_name ?? null, referred_by_customer_id: selected?.customer_id ?? null };
 }

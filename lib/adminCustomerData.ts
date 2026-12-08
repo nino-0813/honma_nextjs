@@ -35,7 +35,7 @@ export function enrichCustomers(customers: any[], profiles: any[], subscriptions
     const profile = (c.id?.startsWith('profile-') ? byProfileId.get(c.id.slice(8)) : null) || byEmail.get(email);
     // Never invent missing names or substitute the email for a surname.
     const person = { ...c, last_name: c.last_name || profile?.last_name || '', first_name: c.first_name || profile?.first_name || null };
-    const referrer = byCustomer.get(c.referred_by_customer_id);
+    const referrer = !c.directory_referrer_id && byCustomer.get(c.referred_by_customer_id);
     const dates = latest.get(email);
     const maxDate = (legacy: string | null, computed?: string) => [legacy, computed].filter(Boolean).sort().at(-1) || null;
     return { ...person,

@@ -113,7 +113,7 @@ const Subscriptions: React.FC = () => {
               .then(data => ({ data, error: null }), error => ({ data: [], error }))
           : Promise.resolve({ data: [], error: null }),
         fetchAllAnalyticsPages<any>((from, to) => client.from('customers')
-          .select('id,email,first_name,last_name,referrer_name,referred_by_customer_id', { count: 'exact' }).order('id').range(from, to))
+          .select('id,email,first_name,last_name,referrer_name,referred_by_customer_id,directory_referrer_id', { count: 'exact' }).order('id').range(from, to))
           .catch(() => null),
       ]);
       const referrers = new Map<string, string>();

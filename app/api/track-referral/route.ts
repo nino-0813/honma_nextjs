@@ -65,18 +65,18 @@ export async function POST(request: Request) {
 
     const { data: existing, error: existingErr } = await supabaseAdmin
       .from('customers')
-      .select('id, referrer_name, referred_by_customer_id')
+      .select('id, referrer_name, referred_by_customer_id, directory_referrer_id')
       .eq('email', email)
       .limit(1)
       .maybeSingle();
     if (existingErr) throw existingErr;
 
     if (existing) {
-      if (!existing.referred_by_customer_id) {
+      if (!existing.referred_by_customer_id && !existing.directory_referrer_id) {
         const { error: updErr } = await supabaseAdmin
           .from('customers')
           .update({ referrer_name: referrerName, referred_by_customer_id: referrer.id })
-          .eq('id', existing.id);
+          .eq('id', existing.id).is('directory_referrer_id', null).is('referred_by_customer_id', null);
         if (updErr) throw updErr;
       }
     } else {

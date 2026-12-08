@@ -1,5 +1,6 @@
 'use client';
 
+import ReferrerDirectory from './ReferrerDirectory';
 import { cleanReferrerName } from '@/lib/customerReferrers';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -103,6 +104,7 @@ const downloadText = (filename: string, text: string) => {
 };
 
 const CustomerList = () => {
+  const [managingReferrers, setManagingReferrers] = useState(false);
   const [addingReferrer, setAddingReferrer] = useState(false);
   const [newReferrer, setNewReferrer] = useState('');
   const [savingReferrer, setSavingReferrer] = useState(false);
@@ -308,12 +310,12 @@ const CustomerList = () => {
 
   return (
     <>
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">顧客リスト</h1>
           <p className="text-sm text-gray-500 mt-0.5">自社サイト・他プラットフォームのお客様を一元管理</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={fetchCustomers}
@@ -322,8 +324,13 @@ const CustomerList = () => {
             <IconRefreshCw className="w-4 h-4" />
             更新
           </button>
+          <button type="button" aria-expanded={managingReferrers}
+            onClick={() => { setManagingReferrers(!managingReferrers); setAddingReferrer(false); setReferrerFeedback(''); }}
+            className="px-4 py-2 border border-gray-300 rounded-md bg-white text-sm font-medium">
+            紹介者の編集・削除
+          </button>
           <button type="button" aria-expanded={addingReferrer}
-            onClick={() => { setAddingReferrer(!addingReferrer); setReferrerFeedback(''); }}
+            onClick={() => { setAddingReferrer(!addingReferrer); setManagingReferrers(false); setReferrerFeedback(''); }}
             className="px-4 py-2 border border-gray-300 rounded-md bg-white text-sm font-medium">
             紹介者追加
           </button>
@@ -337,6 +344,7 @@ const CustomerList = () => {
         </div>
       </div>
 
+      {managingReferrers && <ReferrerDirectory onChange={fetchCustomers} />}
       {addingReferrer && (
         <form onSubmit={addReferrer} className="mb-4 flex flex-wrap items-end gap-3 rounded-lg border bg-white p-4">
           <label className="text-sm font-medium">紹介者氏名
