@@ -131,6 +131,7 @@ it("renders monthly rates and customer links with no all-time shipping-inclusive
   mock.monthly.mockResolvedValue({
     customers: [
       { id: "r", last_name: "紹介", first_name: "者" },
+      { id: "manual", last_name: "手動", first_name: "顧客", referrer_name: "紹介者" },
       {
         id: "c",
         last_name: "購入",
@@ -138,6 +139,8 @@ it("renders monthly rates and customer links with no all-time shipping-inclusive
         referred_by_customer_id: "r",
       },
     ],
+    referrers: [{ id: "r", label: "紹介 者" }],
+    referrerByCustomer: new Map([["c", "r"], ["manual", "r"]]),
     sales: [
       {
         key: "s",
@@ -163,5 +166,10 @@ it("renders monthly rates and customer links with no all-time shipping-inclusive
   expect(
     screen.getByRole("link", { name: "購入 者" }).getAttribute("href"),
   ).toBe("/admin/customer-list/c");
+  fireEvent.change(screen.getByLabelText("紹介者名検索"), { target: { value: "紹介　者" } });
+  fireEvent.change(screen.getByLabelText("紹介者", { exact: true }), { target: { value: "r" } });
+  expect(screen.getByRole("option", { name: "紹介 者" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "手動 顧客" }).getAttribute("href")).toBe("/admin/customer-list/manual");
+  expect(screen.getByText(/紹介顧客 2人/)).toBeTruthy();
   expect(screen.queryByText(/送料込み・全期間/)).toBeNull();
 });

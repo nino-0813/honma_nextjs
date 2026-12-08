@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { referrerNameKey } from "@/lib/customerReferrers";
 import { customerFullName } from "@/lib/adminCustomerData";
 import { loadReferralMonthly } from "@/lib/loadReferralMonthly";
 import { referralMonthly, referralCategories } from "@/lib/referralMonthly";
@@ -39,7 +40,9 @@ export default function ReferralMonthlyDashboard() {
     setError("");
     try {
       if (!supabase) throw new Error();
-      setData(await loadReferralMonthly(supabase));
+      const result = await loadReferralMonthly(supabase);
+      setData(result);
+      setReferrer(current => result.referrers.some(person => person.id === current) ? current : "");
     } catch {
       setData(null);
       setError(
@@ -67,18 +70,13 @@ export default function ReferralMonthlyDashboard() {
     const c = byId.get(id);
     return c ? customerFullName(c) : "顧客未確認";
   };
-  const referrers = (data?.customers || []).filter(
-    (c) =>
-      (data?.customers || []).some(
-        (child) => child.referred_by_customer_id === c.id,
-      ) && customerFullName(c).toLowerCase().includes(search.toLowerCase()),
-  );
-  const referred = (data?.customers || []).filter(
-    (c) =>
-      c.referred_by_customer_id &&
-      byId.has(c.referred_by_customer_id) &&
-      (!referrer || c.referred_by_customer_id === referrer),
-  );
+  const referrerLabels = useMemo(() => new Map(data?.referrers.map(r => [r.id, r.label])), [data]);
+  const searchKey = referrerNameKey(search).toLowerCase();
+  const referrers = (data?.referrers || []).filter(r => referrerNameKey(r.label).toLowerCase().includes(searchKey));
+  const referred = (data?.customers || []).filter(c => {
+    const id = data?.referrerByCustomer.get(c.id);
+    return id && (!referrer || id === referrer);
+  });
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || busy) return;
@@ -151,7 +149,11 @@ export default function ReferralMonthlyDashboard() {
           紹介者名検索{" "}
           <input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              setSearch(value);
+              if (!referrerNameKey(referrerLabels.get(referrer) || "").toLowerCase().includes(referrerNameKey(value).toLowerCase())) setReferrer("");
+            }}
             className="rounded border p-2"
           />
         </label>
@@ -165,7 +167,7 @@ export default function ReferralMonthlyDashboard() {
             <option value="">全紹介者</option>
             {referrers.map((c) => (
               <option key={c.id} value={c.id}>
-                {customerFullName(c)}
+                {c.label}
               </option>
             ))}
           </select>
@@ -259,7 +261,7 @@ export default function ReferralMonthlyDashboard() {
                   >
                     {customerFullName(c)}
                   </Link>{" "}
-                  ／ 紹介者：{name(c.referred_by_customer_id)}
+                  ／ 紹介者：{referrerLabels.get(data.referrerByCustomer.get(c.id)!)}
                 </li>
               ))}
             </ul>

@@ -1,3 +1,4 @@
+import { resolveReferralAssignments, type ReferralCustomer, type ReferralDirectoryEntry } from "./referralAssignments";
 import {
   externalFinanceUnchanged,
   type ExternalOrderRecord,
@@ -43,27 +44,21 @@ export const referralJstDay = (iso: string) =>
       ? new Date(Date.parse(iso) + 9 * 3600_000).toISOString().slice(0, 10)
       : "";
 export function buildReferralSales(
-  customers: any[],
+  customers: ReferralCustomer[],
   orders: any[],
   external: ExternalOrderRecord[],
   direct: any[],
+  directory: ReferralDirectoryEntry[] = [],
 ) {
-  const sales: ReferralSale[] = [],
-    issues: ReferralIssue[] = [];
+  const { referrers, referrerByCustomer, issues } = resolveReferralAssignments(customers, directory);
+  const sales: ReferralSale[] = [];
   const customersById = new Map(customers.map((c) => [c.id, c]));
-  const customerEmails = new Map<string, any[]>();
+  const customerEmails = new Map<string, ReferralCustomer[]>();
   for (const c of customers)
     if (c.email) {
       const email = c.email.trim().toLowerCase();
       customerEmails.set(email, [...(customerEmails.get(email) || []), c]);
     }
-  function linked(customer: any) {
-    return (
-      customer &&
-      customer.referred_by_customer_id &&
-      customersById.has(customer.referred_by_customer_id)
-    );
-  }
   const paymentCounts = new Map<string, number>();
   for (const o of orders)
     if (o.payment_intent_id)
@@ -80,7 +75,7 @@ export function buildReferralSales(
           .toLowerCase(),
       ) || [];
     if (candidates.length !== 1) {
-      if (candidates.some(linked))
+      if (candidates.some(c => referrerByCustomer.has(c.id)))
         issues.push({
           key: order.id,
           reason: "顧客のメールが複数件に一致するため要確認",
@@ -88,7 +83,9 @@ export function buildReferralSales(
       continue;
     }
     const customer = candidates[0];
-    if (!linked(customer)) continue;
+    if (!customer) continue;
+    const referrerId = referrerByCustomer.get(customer.id);
+    if (!referrerId) continue;
     const fail = (reason: string) => issues.push({ key: order.id, reason });
     if (
       order.payment_intent_id &&
@@ -160,7 +157,7 @@ export function buildReferralSales(
         key: `ec:${order.id}:${p.category}`,
         date,
         customerId: customer.id,
-        referrerId: customer.referred_by_customer_id,
+        referrerId,
         category: p.category as ReferralCategory,
         amount: p.gross - p.discount,
         label: order.order_number || order.id,
@@ -180,7 +177,9 @@ export function buildReferralSales(
           : null;
     if (!category) continue; // 食べチョク・直売所売上メール are never referral-eligible portal sales.
     const customer = customersById.get(r.customer_id || "");
-    if (!linked(customer)) continue;
+    if (!customer) continue;
+    const referrerId = referrerByCustomer.get(customer.id);
+    if (!referrerId) continue;
     if (
       r.payload.status === "cancelled" &&
       r.finance_payload?.status === "active" &&
@@ -191,7 +190,7 @@ export function buildReferralSales(
         key: `external:${r.source_key}`,
         date: r.finance_payload.date,
         customerId: customer.id,
-        referrerId: customer.referred_by_customer_id,
+        referrerId,
         category,
         amount: Number(r.merchandise_yen),
         label: r.finance_payload.externalOrderId || r.finance_payload.product,
@@ -218,7 +217,7 @@ export function buildReferralSales(
       key: `external:${r.source_key}`,
       date: r.payload.date,
       customerId: customer.id,
-      referrerId: customer.referred_by_customer_id,
+      referrerId,
       category,
       amount: Number(r.merchandise_yen),
       label: r.payload.externalOrderId || r.payload.product,
@@ -226,7 +225,9 @@ export function buildReferralSales(
   }
   for (const d of direct) {
     const customer = customersById.get(d.customer_id);
-    if (!linked(customer)) continue;
+    if (!customer) continue;
+    const referrerId = referrerByCustomer.get(customer.id);
+    if (!referrerId) continue;
     if (yen(d.merchandise_yen) == null || !d.sold_on) {
       issues.push({
         key: d.id,
@@ -238,13 +239,13 @@ export function buildReferralSales(
       key: `direct:${d.id}`,
       date: d.sold_on,
       customerId: customer.id,
-      referrerId: customer.referred_by_customer_id,
+      referrerId,
       category: "direct",
       amount: Number(d.merchandise_yen),
       label: d.reference,
     });
   }
-  return { sales, issues };
+  return { sales, issues, referrers, referrerByCustomer };
 }
 export function referralMonthly(
   month: string,

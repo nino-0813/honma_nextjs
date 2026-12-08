@@ -145,3 +145,59 @@ it("detects duplicate payment orders and over-refunds instead of silently counti
   expect(result.totalRefunds).toBe(0);
   expect(result.issues).toHaveLength(1);
 });
+
+it("groups URL, directory and previously typed names once across lists, sales, commissions and refunds", () => {
+  const people = [
+    { id: "r", last_name: "紹介", first_name: "太郎" },
+    { id: "url", referred_by_customer_id: "r" },
+    { id: "typed", referrer_name: "紹介太郎", email: order.email },
+    { id: "spaced", referrer_name: "  紹介　 太郎  " },
+    { id: "both", directory_referrer_id: "entry", referred_by_customer_id: "r", referrer_name: "紹介 太郎" },
+    { id: "unrelated" },
+  ];
+  const directory = [{ id: "entry", display_name: "紹介 太郎", archived_at: null, linked_customer_id: null }];
+  const direct = (id: string) => ({ id, customer_id: id, merchandise_yen: 1000, sold_on: "2026-10-01", reference: id });
+  const payload = { status: "active", product: "米", date: "2026-10-03", inventoryReady: true };
+  const external = { source: "rice_satofuru", source_key: "outside", customer_id: "spaced", merchandise_yen: 2000,
+    payload, finance_payload: payload } as any;
+  const result = buildReferralSales(people, [order], [external], [direct("url"), direct("both")], directory);
+  expect(result.issues).toEqual([]);
+  expect(result.referrers).toEqual([{ id: "directory:entry", label: "紹介 太郎" }]);
+  expect([...result.referrerByCustomer.keys()]).toEqual(["url","typed","spaced","both"]);
+  const refund = { id: "refund", sale_key: "ec:o:web_single", refunded_on: "2026-10-09",
+    merchandise_yen: 100, external_reference: "refund" };
+  const report = referralMonthly("2026-10", result.sales, [refund], result.referrers[0].id);
+  expect(report.totalSales).toBe(4900);
+  expect(report.totalCommission).toBe(884);
+  expect(report.details).toHaveLength(5);
+  expect(referralMonthly("2026-10", result.sales, [refund]).totalCommission).toBe(report.totalCommission);
+});
+
+it("resolves registry-only and CRM-only names and keeps missing or ambiguous matches visible for review", () => {
+  const people = [
+    { id: "crm", last_name: "顧客", first_name: "紹介" }, { id: "a", referrer_name: "顧客紹介" },
+    { id: "b", referrer_name: "名簿　紹介" }, { id: "missing", referrer_name: "不明" },
+    { id: "self", last_name: "本人", first_name: "のみ", referrer_name: "本人のみ" },
+    { id: "r1", last_name: "同", first_name: "名" }, { id: "r2", last_name: "同", first_name: "名" },
+    { id: "unclear", referrer_name: "同名" }, { id: "known", referred_by_customer_id: "r2", referrer_name: "同名" },
+  ];
+  const dir = [{ id:"d", display_name:"名簿 紹介", linked_customer_id:null, archived_at:null }];
+  const result = buildReferralSales(people, [], [], [], dir);
+  expect([...result.referrerByCustomer]).toEqual([["a","crm"],["b","directory:d"],["known","r2"]]);
+  expect(result.issues.map(i => i.key)).toEqual(["missing","self","unclear"]);
+});
+
+it("separates archived and re-registered names while preserving explicit identities after a correction", () => {
+  const people = [
+    {id: "r", last_name: "旧", first_name: "表記"}, {id: "url", referred_by_customer_id: "r"},
+    {id: "past", directory_referrer_id: "old", referrer_name:"訂正済"}, {id:"new",directory_referrer_id:"active"},
+    {id:"ambiguous",referrer_name:"訂 正済"}, {id:"alias",referrer_name:"旧表記"},
+  ];
+  const dir = [
+    {id:"old",display_name:"訂正済",linked_customer_id:"r",archived_at:"2026-11-01"},
+    {id:"active",display_name:"訂正済",linked_customer_id:null,archived_at:null},
+  ];
+  const result = buildReferralSales(people, [], [], [], dir);
+  expect([...result.referrerByCustomer]).toEqual([["url","directory:old"],["past","directory:old"],["new","directory:active"],["alias","directory:old"]]);
+  expect(result.issues.map(i=>i.key)).toEqual(["ambiguous"]);
+});

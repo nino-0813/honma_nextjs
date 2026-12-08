@@ -59,3 +59,28 @@ it('publishes an anonymous review from the form, filters it, then removes only t
   await screen.findByText('以前の投稿');
   expect(screen.queryByText('香りのよいお米')).toBeNull();
 });
+
+it('represents each variety on the trial set and fills unused places with the latest published rice reviews', async () => {
+  const rows = [
+    ['newest','コシヒカリ','published'], ['second','コシヒカリ','published'], ['third','コシヒカリ','published'],
+    ['unrelated','その他','published'], ['draft','にこまる','draft'], ['kame','亀の尾','published'], ['niko','にこまる','published'],
+  ].map(([id,category,status], i) => ({id,category,status,date:'2026-12-08',created_at:new Date(1800000000000-i*1000).toISOString(),comment:id}));
+  mock.from.mockImplementation(() => {
+    const filters: Record<string,string> = {};
+    const q = {
+      select: () => q, order: () => q,
+      eq: (key: string, value: string) => { filters[key] = value; return q; },
+      range: async (start: number, end: number) => ({data:rows.filter(row => row.status===filters.status && row.category===filters.category).slice(start,end+1)}),
+    };
+    return q;
+  });
+  const list = render(<CustomerReviews category="rice-set" />);
+  await screen.findByText('niko');
+  expect(screen.getAllByRole('listitem').map(li => li.lastElementChild?.textContent)).toEqual(['newest','kame','niko']);
+  list.unmount();
+  rows.pop();
+  render(<CustomerReviews category="rice-set" />);
+  await screen.findByText('second');
+  expect(screen.getAllByRole('listitem').map(li => li.lastElementChild?.textContent)).toEqual(['newest','second','kame']);
+  expect(screen.getByRole('link', { name: 'すべてのレビューを見る' }).getAttribute('href')).toBe('/reviews');
+});

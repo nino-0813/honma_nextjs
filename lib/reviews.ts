@@ -1,6 +1,7 @@
 import { varieties } from './kgInventory';
 
-export const reviewCategories = [varieties.koshihikari, varieties.kamenoo, varieties.nikomaru, 'その他'] as const;
+export const riceReviewCategories = [varieties.koshihikari, varieties.kamenoo, varieties.nikomaru] as const;
+export const reviewCategories = [...riceReviewCategories, 'その他'] as const;
 export type ReviewCategory = typeof reviewCategories[number];
 export function isReviewCategory(value: unknown): value is ReviewCategory {
   return reviewCategories.some(category => category === value);

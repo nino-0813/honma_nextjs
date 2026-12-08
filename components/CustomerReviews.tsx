@@ -3,12 +3,16 @@
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { reviewCategories, type ReviewCategory } from '@/lib/reviews';
+import { riceReviewCategories, reviewCategories, type ReviewCategory } from '@/lib/reviews';
 
-type Review = { id: string; category: string; name: string; comment: string; images: string[] | null; date: string };
+type Review = { id: string; category: string; name: string; comment: string; images: string[] | null; date: string; created_at: string };
 const pageSize = 20;
 
-export default function CustomerReviews({ category }: { category?: ReviewCategory }) {
+function newestFirst(a: Review, b: Review) {
+  return b.date.localeCompare(a.date) || Date.parse(b.created_at) - Date.parse(a.created_at) || b.id.localeCompare(a.id);
+}
+
+export default function CustomerReviews({ category }: { category?: ReviewCategory | 'rice-set' }) {
   const [filter, setFilter] = useState<ReviewCategory | 'すべて'>('すべて');
   const [page, setPage] = useState(0);
   const [result, setResult] = useState<{ rows: Review[]; more: boolean } | null>(null);
@@ -18,22 +22,34 @@ export default function CustomerReviews({ category }: { category?: ReviewCategor
     setResult(null);
     setFailed(false);
     async function read() {
-      if (!supabase) throw new Error();
-      let query = supabase.from('reviews').select('id,category,name,comment,images,date').eq('status', 'published');
-      const selected = category ?? filter;
-      if (selected !== 'すべて') query = query.eq('category', selected);
+      const client = supabase;
+      if (!client) throw new Error();
+      async function fetchRows(selected: ReviewCategory | 'すべて', start: number, end: number): Promise<Review[]> {
+        let query = client!.from('reviews').select('id,category,name,comment,images,date,created_at').eq('status', 'published');
+        if (selected !== 'すべて') query = query.eq('category', selected);
+        const { data, error } = await query.order('date', { ascending: false }).order('created_at', { ascending: false })
+          .order('id', { ascending: false }).range(start, end);
+        if (error) throw error;
+        return data || [];
+      }
+      if (category === 'rice-set') {
+        const groups = await Promise.all(riceReviewCategories.map(variety => fetchRows(variety, 0, 2)));
+        const represented = groups.filter(group => group.length).map(group => group[0]);
+        const others = groups.flatMap(group => group.slice(1)).sort(newestFirst);
+        const rows = [...represented, ...others.slice(0, 3 - represented.length)].sort(newestFirst);
+        if (live) setResult({ rows, more: false });
+        return;
+      }
       const start = category ? 0 : page * pageSize;
-      const { data, error } = await query.order('date', { ascending: false }).order('created_at', { ascending: false })
-        .order('id', { ascending: false }).range(start, category ? 2 : start + pageSize);
-      if (error) throw error;
-      if (live) setResult({ rows: (data || []).slice(0, category ? 3 : pageSize), more: !category && (data?.length ?? 0) > pageSize });
+      const rows = await fetchRows(category ?? filter, start, category ? 2 : start + pageSize);
+      if (live) setResult({ rows: rows.slice(0, category ? 3 : pageSize), more: !category && rows.length > pageSize });
     }
     read().catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [category, filter, page]);
 
   return <section aria-label="お客様のレビュー" className="my-8 space-y-5">
-    {category ? <h2 className="text-lg font-semibold">お客様のレビュー</h2> : <>
+    {category ? <h2 className="text-lg font-semibold">{category === 'rice-set' ? '3品種のお客様レビュー' : 'お客様のレビュー'}</h2> : <>
       <div className="flex flex-wrap items-center justify-between gap-4"><h1 className="text-2xl font-semibold">お客様のレビュー</h1>
         <Link href="/reviews/new" className="rounded bg-primary px-5 py-3 text-sm text-white">レビューを書く</Link></div>
       <div className="flex flex-wrap gap-2">{(['すべて', ...reviewCategories] as const).map(value =>
