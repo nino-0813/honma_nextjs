@@ -1,5 +1,6 @@
 'use client';
 
+import { RICE_POSTAGE_DISCOUNT_LABEL } from '@/lib/riceShippingCoupon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -64,6 +65,7 @@ interface Order {
   coupon_id?: string | null;
   coupon_code?: string | null;
   coupon_name?: string | null;
+  coupon_discount_type?: string | null;
   coupon_note?: string | null;
   total: number;
   payment_status: 'pending' | 'paid' | 'failed' | 'refunded';
@@ -1474,7 +1476,7 @@ const Orders = () => {
                     <div className="text-gray-900">{formatYen(detailOrder.subtotal)}</div>
                     <div className="text-gray-600">送料</div>
                     <div className="text-gray-900">{formatYen(detailOrder.shipping_cost)}</div>
-                    <div className="text-gray-600">割引</div>
+                    <div className="text-gray-600">{detailOrder.coupon_discount_type === 'free_shipping' ? RICE_POSTAGE_DISCOUNT_LABEL : '割引'}</div>
                     <div className="text-gray-900">
                       {detailOrder.discount_amount && detailOrder.discount_amount > 0
                         ? `- ${formatYen(detailOrder.discount_amount)}`

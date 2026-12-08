@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { IconArrowLeft, IconChevronDown, IconClose } from '@/components/Icons';
 import { LoadingButton } from '@/components/UI';
 
-type DiscountType = 'percentage' | 'fixed' | 'other';
+type DiscountType = 'percentage' | 'fixed' | 'other' | 'free_shipping';
 
 type Coupon = {
   id: string;
@@ -172,7 +172,7 @@ const CouponEditor = () => {
 
     if (discountType === 'other') {
       if (!note.trim()) return '特典内容を入力してください';
-    } else {
+    } else if (discountType !== 'free_shipping') {
       const dv = Number(discountValue);
       if (!Number.isFinite(dv) || dv <= 0) return '割引値を正しく入力してください';
       if (discountType === 'percentage' && (dv <= 0 || dv > 100)) return '割引率は1〜100で入力してください';
@@ -215,7 +215,7 @@ const CouponEditor = () => {
         name: name.trim(),
         code: code.trim(),
         discount_type: discountType,
-        discount_value: discountType === 'other' ? 0 : Math.round(Number(discountValue)),
+        discount_value: ['other', 'free_shipping'].includes(discountType) ? 0 : Math.round(Number(discountValue)),
         note: discountType === 'other' ? note.trim() : null,
         is_active: isActive,
         starts_at: hasPeriod ? fromLocalDateTimeInput(startsAt) : null,
@@ -387,6 +387,11 @@ const CouponEditor = () => {
                 placeholder="500"
               />
             )}
+            <label className="flex items-center gap-3">
+              <input type="radio" name="discountType" checked={discountType === 'free_shipping'}
+                onChange={() => setDiscountType('free_shipping')} className="w-4 h-4" />
+              <span className="text-sm text-gray-700">送料無料（お米の単品購入のみ）</span>
+            </label>
             <label className="flex items-center gap-3">
               <input
                 type="radio"

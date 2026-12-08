@@ -11,48 +11,94 @@ export function datedShipmentShippingPlan(items: (ShippingPlanItem & { firstShip
   }
   return { totalCost:shipments.reduce((sum,shipment) => sum+shipment.totalCost,0),byMethod,shipments };
 }
-export function shipmentShippingPlan(items: ShippingPlanItem[], links: Record<string,string[]>, methods: any[], prefecture: string, preferred?: string) {
+type ShippingRate = { cost: number; sizeBreakdownText?: string };
+type MethodSummary = ShippingRate & { itemsText: string };
+
+function methodRate(method: any, quantity: number, area: string): ShippingRate {
+  const capacity = Number(method.max_items_per_box || 1);
+  if (!Number.isSafeInteger(capacity) || capacity < 1) throw new Error('箱の上限数量が不正です');
+  const boxes = Math.ceil(quantity / capacity);
+  let cost: number;
+  let sizeBreakdownText: string | undefined;
+  if (method.fee_type === 'uniform' && method.uniform_fee != null) {
+    cost = boxes * Number(method.uniform_fee);
+  } else if (method.fee_type === 'area') {
+    const key = method.area_fees?.[area] != null ? area : AREA_KEY_COMPAT[area];
+    if (method.area_fees?.[key] == null) throw new Error('配送地域の送料設定がありません');
+    cost = boxes * Number(method.area_fees[key]);
+  } else if (method.fee_type === 'size') {
+    const plan = getMinPlanForSizeFees(method.size_fees, quantity, area);
+    if (!plan.cost) throw new Error('配送地域のサイズ別送料設定がありません');
+    cost = plan.cost;
+    sizeBreakdownText = plan.boxes.map(box => `${box.label}×${box.count}箱`).join(' + ');
+  } else {
+    throw new Error('発送方法の料金設定がありません');
+  }
+  if (!Number.isSafeInteger(cost) || cost < 0) throw new Error('送料が不正です');
+  return { cost, sizeBreakdownText };
+}
+
+function priceShippingLines<T extends ShippingPlanItem>(items: T[], links: Record<string, string[]>, methods: any[], prefecture: string, preferred?: string) {
   const area = getAreaFromPrefecture(prefecture);
   if (!area) throw new Error('都道府県から送料を計算できません');
-  const byId = new Map(methods.map(method => [method.id,method]));
-  const methodCost = (method: any, quantity: number) => {
-    const cap = Number(method.max_items_per_box || 1);
-    if (!Number.isSafeInteger(cap) || cap < 1) throw new Error('箱の上限数量が不正です');
-    let cost: number;
-    if (method.fee_type === 'uniform' && method.uniform_fee != null) cost = Math.ceil(quantity/cap) * Number(method.uniform_fee);
-    else if (method.fee_type === 'area') {
-      const key = method.area_fees?.[area] != null ? area : AREA_KEY_COMPAT[area];
-      if (method.area_fees?.[key] == null) throw new Error('配送地域の送料設定がありません');
-      cost = Math.ceil(quantity/cap) * Number(method.area_fees[key]);
-    } else if (method.fee_type === 'size') {
-      cost = getMinPlanForSizeFees(method.size_fees, quantity, area).cost;
-      if (!cost) throw new Error('配送地域のサイズ別送料設定がありません');
-    } else throw new Error('発送方法の料金設定がありません');
-    if (!Number.isSafeInteger(cost) || cost < 0) throw new Error('送料が不正です');
-    return cost;
-  };
-  const assigned = new Map<string,ShippingPlanItem[]>();
+  const byId = new Map(methods.map(method => [method.id, method]));
+  const lines = [];
   for (const item of items) {
     if (!Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 10000) throw new Error('発送数量が不正です');
     if (item.free) continue;
-    const ids = links[item.product_id] || [];
-    const candidates = ids.flatMap(id => {
-      const method = byId.get(id); if (!method) return [];
-      try { return [{id,cost:methodCost(method,item.quantity)}]; } catch { return []; }
+    const candidates = (links[item.product_id] || []).flatMap(id => {
+      const method = byId.get(id);
+      if (!method) return [];
+      try { return [{ id, ...methodRate(method, item.quantity, area) }]; } catch { return []; }
     });
     if (!candidates.length) throw new Error('商品に有効な発送方法が設定されていません');
-    const chosen = candidates.find(candidate => candidate.id === preferred) || candidates.filter(candidate => candidate.cost > 0).sort((a,b) => a.cost-b.cost)[0] || candidates[0];
-    assigned.set(chosen.id,[...(assigned.get(chosen.id) || []),item]);
+    const chosen = candidates.find(candidate => candidate.id === preferred)
+      || candidates.filter(candidate => candidate.cost > 0).sort((a, b) => a.cost - b.cost)[0] || candidates[0];
+    lines.push({ item, ...chosen });
   }
-  const byMethod: Record<string,{cost:number;itemsText:string;sizeBreakdownText?:string}> = {};
-  for (const [id,entries] of assigned) {
-    const quantity = entries.reduce((sum,item) => sum+item.quantity,0);
+  return { lines, area, byId };
+}
+
+function totalPostage(byMethod: Record<string, MethodSummary>) {
+  const total = Object.values(byMethod).reduce((sum, entry) => sum + entry.cost, 0);
+  if (!Number.isSafeInteger(total)) throw new Error('送料が上限を超えています');
+  return total;
+}
+
+// 単品注文では発送方法が同じでも、送料はカートの各商品明細で確定する。
+export function singlePurchaseShippingPlan<T extends ShippingPlanItem>(items: T[], links: Record<string, string[]>, methods: any[], prefecture: string, preferred?: string) {
+  const { lines } = priceShippingLines(items, links, methods, prefecture, preferred);
+  const byMethod: Record<string, MethodSummary> = {};
+  for (const { item, id, cost, sizeBreakdownText } of lines) {
+    const entry = byMethod[id] ??= { cost: 0, itemsText: '' };
+    entry.cost += cost;
+    const label = `${item.title}×${item.quantity}`;
+    entry.itemsText = [entry.itemsText, `${label}（¥${cost.toLocaleString('ja-JP')}）`].filter(Boolean).join(' / ');
+    if (sizeBreakdownText) {
+      entry.sizeBreakdownText = [entry.sizeBreakdownText, `${item.title}：${sizeBreakdownText}`].filter(Boolean).join(' / ');
+    }
+  }
+  return { totalCost: totalPostage(byMethod), byMethod, lines };
+}
+
+export function shipmentShippingPlan(items: ShippingPlanItem[], links: Record<string, string[]>, methods: any[], prefecture: string, preferred?: string) {
+  const { lines, area, byId } = priceShippingLines(items, links, methods, prefecture, preferred);
+  const assigned = new Map<string, ShippingPlanItem[]>();
+  for (const { id, item } of lines) {
+    const entries = assigned.get(id);
+    if (entries) entries.push(item);
+    else assigned.set(id, [item]);
+  }
+  const byMethod: Record<string, MethodSummary> = {};
+  for (const [id, entries] of assigned) {
+    const quantity = entries.reduce((sum, item) => sum + item.quantity, 0);
     if (quantity > 10000) throw new Error('発送数量が上限を超えています');
-    byMethod[id] = { cost:methodCost(byId.get(id),quantity), itemsText:entries.map(item => `${item.title}×${item.quantity}`).join(' / ') };
+    byMethod[id] = {
+      cost: methodRate(byId.get(id), quantity, area).cost,
+      itemsText: entries.map(item => `${item.title}×${item.quantity}`).join(' / ')
+    };
   }
-  const totalCost = Object.values(byMethod).reduce((sum,entry) => sum+entry.cost,0);
-  if (!Number.isSafeInteger(totalCost)) throw new Error('送料が上限を超えています');
-  return { totalCost,byMethod };
+  return { totalCost: totalPostage(byMethod), byMethod };
 }
 
 // 都道府県から地域（AreaFeesのキー）を判定

@@ -136,6 +136,7 @@ ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS coupon_id UUID REFERENCES pub
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS coupon_code TEXT;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS coupon_name TEXT;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS coupon_note TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS coupon_discount_type TEXT;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS delivery_time_slot TEXT; -- 配送時間希望
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS notes TEXT; -- 備考
 ALTER TABLE public.order_items ADD COLUMN IF NOT EXISTS variant TEXT;
@@ -240,7 +241,7 @@ CREATE TABLE IF NOT EXISTS public.coupons (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   name TEXT NOT NULL,
   code TEXT NOT NULL UNIQUE,
-  discount_type TEXT NOT NULL DEFAULT 'percentage' CHECK (discount_type IN ('percentage', 'fixed', 'other')),
+  discount_type TEXT NOT NULL DEFAULT 'percentage' CHECK (discount_type IN ('percentage', 'fixed', 'other', 'free_shipping')),
   discount_value INTEGER NOT NULL DEFAULT 0, -- percentage: 1-100, fixed: 円, other: 0固定
   note TEXT, -- discount_type='other' の時の特典内容（自由記述）
   is_active BOOLEAN NOT NULL DEFAULT true,
@@ -263,7 +264,7 @@ ALTER TABLE public.coupons ADD COLUMN IF NOT EXISTS discount_value INTEGER DEFAU
 ALTER TABLE public.coupons ADD COLUMN IF NOT EXISTS note TEXT;
 ALTER TABLE public.coupons DROP CONSTRAINT IF EXISTS coupons_discount_type_check;
 ALTER TABLE public.coupons ADD CONSTRAINT coupons_discount_type_check
-  CHECK (discount_type IN ('percentage', 'fixed', 'other'));
+  CHECK (discount_type IN ('percentage', 'fixed', 'other', 'free_shipping'));
 ALTER TABLE public.coupons ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT true;
 ALTER TABLE public.coupons ADD COLUMN IF NOT EXISTS starts_at TIMESTAMP WITH TIME ZONE;
 ALTER TABLE public.coupons ADD COLUMN IF NOT EXISTS ends_at TIMESTAMP WITH TIME ZONE;

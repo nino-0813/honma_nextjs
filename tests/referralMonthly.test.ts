@@ -36,6 +36,13 @@ it("excludes shipping and allocates merchandise discount exactly across mixed si
   expect(result.totalCommission).toBe(99);
   expect(referralMonthly("2026-09", sales, []).totalSales).toBe(0);
 });
+it("keeps merchandise revenue intact when only rice postage was discounted", () => {
+  const sale = { ...order, subtotal: 1000, shipping_cost: 1800, discount_amount: 1100,
+    total: 1700, coupon_discount_type: "free_shipping", order_items: [{ line_total: 1000, is_subscription: false }] };
+  const { sales, issues } = buildReferralSales(customers, [sale], [], []);
+  expect(issues).toHaveLength(0);
+  expect(sales[0].amount).toBe(1000);
+});
 it("retains original sales month, subtracts merchandise refund only in refund month, and ignores repeated refund IDs", () => {
   const { sales } = buildReferralSales(customers, [order], [], []);
   const refunds = [

@@ -103,6 +103,7 @@ export function buildReferralSales(
       total = yen(order.total);
     const discount =
       order.discount_amount == null ? 0 : yen(order.discount_amount);
+    const isShippingDiscount = order.coupon_discount_type === "free_shipping";
     const items = order.order_items || [];
     if (
       order.stripe_subscription_id &&
@@ -117,7 +118,7 @@ export function buildReferralSales(
       shipping == null ||
       total == null ||
       discount == null ||
-      discount > subtotal ||
+      discount > (isShippingDiscount ? shipping : subtotal) ||
       subtotal + shipping - discount !== total ||
       !items.length ||
       items.some((i: any) => yen(i.line_total) == null) ||
@@ -127,22 +128,23 @@ export function buildReferralSales(
       fail("商品代金・送料・値引き・合計または明細が一致しません");
       continue;
     }
+    const merchandiseDiscount = isShippingDiscount ? 0 : discount;
     const groups: Record<string, number> = {};
     for (const item of items) {
       const category =
         item.is_subscription === true ? "web_subscription" : "web_single";
       groups[category] = (groups[category] || 0) + Number(item.line_total);
     }
-    // Largest-remainder allocation of merchandise-only discounts; sum is exactly the order discount.
+    // Largest-remainder allocation of merchandise-only discounts; sum is exactly the merchandise discount.
     const portions = Object.entries(groups)
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([category, gross]) => ({
         category,
         gross,
-        discount: subtotal ? Math.floor((discount * gross) / subtotal) : 0,
-        remainder: subtotal ? (discount * gross) % subtotal : 0,
+        discount: subtotal ? Math.floor((merchandiseDiscount * gross) / subtotal) : 0,
+        remainder: subtotal ? (merchandiseDiscount * gross) % subtotal : 0,
       }));
-    let left = discount - portions.reduce((n, p) => n + p.discount, 0);
+    let left = merchandiseDiscount - portions.reduce((n, p) => n + p.discount, 0);
     for (const p of portions
       .slice()
       .sort(

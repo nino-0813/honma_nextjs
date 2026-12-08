@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
+import { validateRiceShippingCoupon } from '@/lib/validateRiceShippingCoupon';
 import { bankTransferAllowed } from '@/lib/bankTransferAvailability';
 import {
   RICE_KEEP_HANDLE,
@@ -147,6 +148,13 @@ export async function POST(request: Request) {
     const riceKeepValidationError = await validateRiceKeepPurchase(body);
     if (riceKeepValidationError) {
       return NextResponse.json({ error: riceKeepValidationError }, { status: 409 });
+    }
+
+    if (body.shipping_coupon) {
+      try { await validateRiceShippingCoupon(getAdminClient(), body); }
+      catch (error) {
+        return NextResponse.json({ error: error instanceof Error ? error.message : '送料無料の適用条件を確認できません。' }, { status: 409 });
+      }
     }
 
     // Use account default Stripe API version.

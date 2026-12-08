@@ -1377,6 +1377,7 @@ export async function POST(request: Request) {
         cloneOrder.coupon_code = null;
         cloneOrder.coupon_name = null;
         cloneOrder.coupon_note = null;
+        delete cloneOrder.coupon_discount_type;
         cloneOrder.discount_amount = 0;
         cloneOrder.coupon_usage_recorded = false;
         cloneOrder.event_miles_used = 0;

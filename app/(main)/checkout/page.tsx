@@ -3,6 +3,7 @@
 import React, { useState, useContext, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { isRiceProduct, riceShippingDiscount, RICE_POSTAGE_DISCOUNT_LABEL, type RiceCouponLine } from '@/lib/riceShippingCoupon';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { CartContext } from '@/providers/CartProvider';
@@ -77,7 +78,7 @@ const getPrefectureFromPostalCode = (postalCode: string): string | null => {
   return null;
 };
 
-import { getAreaFromPrefecture, getAreaFee, getMinPlanForSizeFees, datedShipmentShippingPlan } from '@/lib/shippingRates';
+import { getAreaFromPrefecture, getAreaFee, getMinPlanForSizeFees, datedShipmentShippingPlan, singlePurchaseShippingPlan } from '@/lib/shippingRates';
 
 const resolvePrefectureForShipping = (formData: any): string | null => {
   // 住所検索（Zipcloud）で入ってきた都道府県を最優先（郵便番号テーブルは網羅できないため）
@@ -340,6 +341,13 @@ const CheckoutForm = ({ formData, total, clientSecret, onSuccess, shippingCostIs
   );
 };
 
+type CheckoutShippingPlan = {
+  totalCost: number;
+  byMethod: Record<string, { cost: number; itemsText: string; sizeBreakdownText?: string }>;
+  lines?: { item: RiceCouponLine; cost: number }[];
+  issue?: string;
+};
+
 const Checkout = () => {
   const router = useRouter();
   const pathname = usePathname();
@@ -403,9 +411,9 @@ const Checkout = () => {
   const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
   const [paymentIntentLivemode, setPaymentIntentLivemode] = useState<boolean | null>(null);
   const [paymentIntentSecretKeyPrefix, setPaymentIntentSecretKeyPrefix] = useState<string | null>(null);
-  const [paymentIntentAmount, setPaymentIntentAmount] = useState<number | null>(null);
+  const [readyCheckout, setReadyCheckout] = useState('');
   const [paymentInitError, setPaymentInitError] = useState<string | null>(null);
-  const creatingPaymentIntentRef = useRef(false);
+  const creatingPaymentIntentRef = useRef(0);
   const paymentIdempotencyKeyRef = useRef<string | null>(null);
   const upsertingOrderDraftRef = useRef(false);
   const lastOrderDraftKeyRef = useRef<string | null>(null);
@@ -865,7 +873,8 @@ const Checkout = () => {
     return shippingMethods.filter(m => methodIds.has(m.id));
   }, [cartItems, shippingMethods, productShippingMethodIds]);
 
-  const shippingPlan = useMemo(() => {
+  const hasSinglePurchaseRice = !subscriptionCartInfo.isSubscriptionCart && cartItems.some(item => isRiceProduct(item.product));
+  const shippingPlan = useMemo<CheckoutShippingPlan>(() => {
     const empty = {
       totalCost: 0,
       byMethod: {} as Record<string, { cost: number; itemsText: string; sizeBreakdownText?: string }>,
@@ -882,6 +891,22 @@ const Checkout = () => {
     const prefecture = resolvePrefectureForShipping(shippingData);
     const areaKey = prefecture ? getAreaFromPrefecture(prefecture) : null;
     if (!areaKey) return empty;
+
+    if (hasSinglePurchaseRice) {
+      const items = cartItems.map(item => {
+        const variant = getCartItemVariantLabel(item);
+        return {
+          product: item.product, product_id: item.product.id, purchaseType: item.purchaseType,
+          title: variant ? `${item.product.title}（${variant}）` : item.product.title,
+          quantity: item.quantity, free: Boolean(item.product.isFreeShipping)
+        };
+      });
+      try {
+        return singlePurchaseShippingPlan(items, productShippingMethodIds, shippingMethods, prefecture!, formData.shippingMethod);
+      } catch (error) {
+        return { ...empty, issue: error instanceof Error ? error.message : '商品ごとの送料を計算できません' };
+      }
+    }
 
     if (subscriptionCartInfo.isSubscriptionCart && subscriptionCartInfo.interval !== 'weekly' && subscriptionCartInfo.interval !== 'biweekly') {
       const now = new Date();
@@ -987,6 +1012,7 @@ const Checkout = () => {
 
     return { totalCost, byMethod };
   }, [
+    hasSinglePurchaseRice,
     formData.postalCode,
     formData.prefecture,
     formData.shippingMethod,
@@ -1057,7 +1083,7 @@ const Checkout = () => {
   
   // 送料が0円になる理由を判定
   const getShippingCostIssue = (): string | null => {
-    if ('issue' in shippingPlan && shippingPlan.issue) return String(shippingPlan.issue);
+    if (shippingPlan.issue) return shippingPlan.issue;
     if (cartItems.length === 0) return null; // カートが空の場合はチェックしない
     
     // 配送先情報を決定（購入者情報と異なる場合は配送先情報を使用）
@@ -1153,15 +1179,32 @@ const Checkout = () => {
   const [couponCode, setCouponCode] = useState('');
   const [couponValidating, setCouponValidating] = useState(false);
   const [couponError, setCouponError] = useState<string | null>(null);
-  const [appliedCoupon, setAppliedCoupon] = useState<{
+  const [selectedCoupon, setAppliedCoupon] = useState<{
     id: string;
     code: string;
     name: string;
-    discount_type: 'percentage' | 'fixed' | 'other';
+    discount_type: 'percentage' | 'fixed' | 'other' | 'free_shipping';
+    allowed: string[] | null;
     discount_value: number;
     note?: string | null;
   } | null>(null);
   
+  const couponPrefecture = resolvePrefectureForShipping(useDifferentShippingAddress ? shippingAddressData : formData) || '';
+  const quoteShippingCoupon = (allowed: string[] | null) => {
+    if (!hasSinglePurchaseRice) throw new Error('このクーポンはお米の単品購入に使えます。');
+    if (!couponPrefecture) throw new Error('配送先の都道府県を入力してください。');
+    if (shippingPlan.issue) throw new Error(shippingPlan.issue);
+    if (!shippingPlan.lines) throw new Error('配送先と商品の発送方法を確認してください。');
+    return riceShippingDiscount(shippingPlan.lines, allowed);
+  };
+  let shippingDiscount = 0;
+  let shippingCouponIssue = '';
+  if (!subscriptionCartInfo.isSubscriptionCart && selectedCoupon?.discount_type === 'free_shipping') {
+    try { shippingDiscount = quoteShippingCoupon(selectedCoupon.allowed); }
+    catch (error) { shippingCouponIssue = (error as Error).message; }
+  }
+  const appliedCoupon = !subscriptionCartInfo.isSubscriptionCart && !shippingCouponIssue ? selectedCoupon : null;
+
   // クーポン検証関数
   const validateCoupon = async (code: string) => {
     if (!code.trim()) {
@@ -1244,25 +1287,28 @@ const Checkout = () => {
       
       // 対象商品チェック（一部商品のみ対象の場合）
       // coupon_products は RLS で管理者のみ参照可能なため、RPC（SECURITY DEFINER）で取得
+      let allowed: string[] | null = null;
       if (!coupon.applies_to_all) {
         const { data: couponProductRows, error: cpErr } = await supabase!
           .rpc('get_coupon_product_ids', { p_coupon_id: coupon.id });
         
-        if (!cpErr && Array.isArray(couponProductRows)) {
-          const allowedProductIds = couponProductRows.map((row: { product_id: string }) => row.product_id);
-          const cartProductIds = cartItems.map(item => item.product.id);
-          const hasAllowedProduct = cartProductIds.some(id => allowedProductIds.includes(id));
-          
-          if (!hasAllowedProduct) {
-            setCouponError('このクーポンは対象商品に適用できません');
-            setAppliedCoupon(null);
-            return;
-          }
+        if (cpErr || !Array.isArray(couponProductRows)) throw new Error('対象商品を確認できませんでした。');
+        const allowedProductIds = couponProductRows.map((row: { product_id: string }) => row.product_id);
+        allowed = allowedProductIds;
+        const cartProductIds = cartItems.map(item => item.product.id);
+        const hasAllowedProduct = cartProductIds.some(id => allowedProductIds.includes(id));
+
+        if (!hasAllowedProduct) {
+          setCouponError('このクーポンは対象商品に適用できません');
+          setAppliedCoupon(null);
+          return;
         }
       }
       
+      if (coupon.discount_type === 'free_shipping') quoteShippingCoupon(allowed);
       // 検証成功
       setAppliedCoupon({
+        allowed,
         id: coupon.id,
         code: coupon.code,
         name: coupon.name,
@@ -1283,6 +1329,7 @@ const Checkout = () => {
   // 割引額を計算
   const discountAmount = useMemo(() => {
     if (!appliedCoupon) return 0;
+    if (appliedCoupon.discount_type === 'free_shipping') return shippingDiscount;
 
     if (appliedCoupon.discount_type === 'percentage') {
       // 割引率: 小計に対して適用（送料は対象外）
@@ -1294,7 +1341,7 @@ const Checkout = () => {
       // その他（特典プレゼント）: 金額の割引は無し
       return 0;
     }
-  }, [appliedCoupon, subtotal]);
+  }, [appliedCoupon, subtotal, shippingDiscount]);
   
   // イベントマイル使用判定
   // ルール: カート内の全商品がイベントチケットのときのみマイル使用可
@@ -1322,13 +1369,31 @@ const Checkout = () => {
   // 合計（マイル使用分を減額）
   const total = Math.max(0, subtotal + shippingCost - discountAmount - eventMilesUsed);
 
+  const checkoutSignature = JSON.stringify({
+    type: subscriptionCartInfo.isSubscriptionCart ? 'subscription' : 'single',
+    interval: subscriptionCartInfo.interval || null,
+    email: formData.email.trim().toLowerCase(),
+    total,
+    shippingCoupon: appliedCoupon?.discount_type === 'free_shipping' ? [appliedCoupon.code, couponPrefecture, formData.shippingMethod, shippingDiscount] : null,
+    items: cartItems.map((item) => ({
+      id: item.product.id,
+      quantity: item.quantity,
+      price: item.finalPrice ?? item.product.price,
+      variant: item.variant || null,
+      selectedOptions: item.selectedOptions || null,
+    })),
+  });
+
+  const paymentContext = appliedCoupon?.discount_type === 'free_shipping' ? checkoutSignature
+    : JSON.stringify([subscriptionCartInfo.isSubscriptionCart, subscriptionCartInfo.interval, total]);
+
   // PaymentIntent / Subscription 作成（ElementsにclientSecretを渡すため、ここで作る）
   useEffect(() => {
+    const attempt = ++creatingPaymentIntentRef.current;
     const createPayment = async () => {
       if (!isAuthenticated) return;
       if (!cartItems.length || total <= 0) return;
-      if (paymentClientSecret && paymentIntentAmount === total && paymentIntentId) return;
-      if (creatingPaymentIntentRef.current) return;
+      if (shippingCouponIssue || paymentContext === readyCheckout) return;
 
       // 混在カート/複数間隔はブロック
       if (subscriptionCartInfo.blocked) {
@@ -1341,26 +1406,13 @@ const Checkout = () => {
       }
 
       try {
-        creatingPaymentIntentRef.current = true;
         setPaymentInitError(null);
         const { data: sessionData } = await supabase!.auth.getSession();
         const authAccessToken = sessionData.session?.access_token;
 
         // リロードやReactの再実行でも同じチェックアウトには同じキーを使い、
         // Stripe側でPaymentIntentの多重作成を防止する。
-        const checkoutSignature = JSON.stringify({
-          type: subscriptionCartInfo.isSubscriptionCart ? 'subscription' : 'single',
-          interval: subscriptionCartInfo.interval || null,
-          email: formData.email.trim().toLowerCase(),
-          total,
-          items: cartItems.map((item) => ({
-            id: item.product.id,
-            quantity: item.quantity,
-            price: item.finalPrice ?? item.product.price,
-            variant: item.variant || null,
-            selectedOptions: item.selectedOptions || null,
-          })),
-        });
+        if (attempt !== creatingPaymentIntentRef.current) return;
         const storageKey = 'ikevege_active_checkout_payment';
         let idempotencyKey = '';
         try {
@@ -1426,13 +1478,14 @@ const Checkout = () => {
           if (!cs) throw new Error('clientSecretが取得できませんでした');
           if (!piId) throw new Error('paymentIntentIdが取得できませんでした');
 
+          if (attempt !== creatingPaymentIntentRef.current) return;
           setPaymentClientSecret(cs);
           setPaymentIntentId(piId);
           setStripeSubscriptionId(subId ?? null);
           setStripeCustomerId(custId ?? null);
           if (typeof livemode === 'boolean') setPaymentIntentLivemode(livemode);
           if (typeof secretKeyPrefix === 'string') setPaymentIntentSecretKeyPrefix(secretKeyPrefix);
-          setPaymentIntentAmount(total);
+          setReadyCheckout(paymentContext);
         } else {
           // 通常購入: PaymentIntent
           const response = await fetch('/api/create-payment-intent', {
@@ -1440,6 +1493,7 @@ const Checkout = () => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               amount: total,
+              shipping_coupon: appliedCoupon?.discount_type === 'free_shipping' ? { code: appliedCoupon.code, prefecture: couponPrefecture, method: formData.shippingMethod, discount: shippingDiscount } : undefined,
               currency: 'jpy',
               email: formData.email,
               name: `${formData.lastName ?? ''} ${formData.firstName ?? ''}`.trim(),
@@ -1451,6 +1505,7 @@ const Checkout = () => {
                 handle: item.product.handle,
                 unit_price: item.finalPrice ?? item.product.price,
                 quantity: item.quantity,
+                purchase_type: item.purchaseType || 'one_time',
                 free_shipping: Boolean(item.product.isFreeShipping),
                 variant: item.variant,
                 selected_options: item.selectedOptions,
@@ -1490,19 +1545,21 @@ const Checkout = () => {
           if (!cs) throw new Error('clientSecretが取得できませんでした');
           if (!piId) throw new Error('paymentIntentIdが取得できませんでした');
 
+          if (attempt !== creatingPaymentIntentRef.current) return;
           setPaymentClientSecret(cs);
           setPaymentIntentId(piId);
           setStripeCustomerId(custId ?? null);
           setStripeSubscriptionId(null);
           if (typeof livemode === 'boolean') setPaymentIntentLivemode(livemode);
           if (typeof secretKeyPrefix === 'string') setPaymentIntentSecretKeyPrefix(secretKeyPrefix);
-          setPaymentIntentAmount(total);
+          setReadyCheckout(paymentContext);
         }
 
         // NOTE:
         // PaymentIntent作成直後にordersを作ると「途中入力の値」がordersに残ることがあるため、
         // 注文レコードは「支払いボタン押下時」に完成した入力で作成する（ensureOrderDraftが担当）
       } catch (e: any) {
+        if (attempt !== creatingPaymentIntentRef.current) return;
         console.error('決済初期化エラー:', e);
         setPaymentClientSecret(null);
         setPaymentIntentId(null);
@@ -1510,23 +1567,22 @@ const Checkout = () => {
         setStripeCustomerId(null);
         setPaymentIntentLivemode(null);
         setPaymentIntentSecretKeyPrefix(null);
-        setPaymentIntentAmount(null);
+        setReadyCheckout('');
         setPaymentInitError(e?.message || '決済の初期化に失敗しました');
-      } finally {
-        creatingPaymentIntentRef.current = false;
       }
     };
 
     createPayment();
+    return () => { creatingPaymentIntentRef.current++; };
   }, [
     isAuthenticated,
     cartItems.length,
     total,
     subtotal,
     shippingCost,
-    paymentClientSecret,
-    paymentIntentAmount,
-    paymentIntentId,
+    checkoutSignature,
+    shippingCouponIssue,
+    readyCheckout,
     subscriptionCartInfo.blocked,
     subscriptionCartInfo.isSubscriptionCart,
     subscriptionCartInfo.interval,
@@ -1657,7 +1713,7 @@ const Checkout = () => {
   useEffect(() => {
     const upsertOrderDraft = async () => {
     if (!supabase || !authUser) return;
-      if (!paymentIntentId) return;
+      if (!paymentIntentId || readyCheckout !== paymentContext || shippingCouponIssue) return;
       if (!cartItems.length || total <= 0) return;
 
       try {
@@ -1785,6 +1841,7 @@ const Checkout = () => {
           coupon_code: appliedCoupon?.code || null,
           coupon_name: appliedCoupon?.name || null,
           coupon_note: appliedCoupon?.note || null,
+          coupon_discount_type: appliedCoupon?.discount_type || null,
         total: total,
           event_miles_used: eventMilesUsed,
           payment_status: 'pending',
@@ -1836,7 +1893,7 @@ const Checkout = () => {
   };
 
     upsertOrderDraft();
-  }, [supabase, authUser, paymentIntentId, cartItems, total, subtotal, shippingCost, discountAmount, eventMilesUsed, appliedCoupon, formData, shippingPlan, useDifferentShippingAddress, shippingAddressData, stripeSubscriptionId, stripeCustomerId, subscriptionCartInfo.interval]);
+  }, [supabase, authUser, paymentIntentId, readyCheckout, paymentContext, shippingCouponIssue, cartItems, total, subtotal, shippingCost, discountAmount, eventMilesUsed, appliedCoupon, formData, shippingPlan, useDifferentShippingAddress, shippingAddressData, stripeSubscriptionId, stripeCustomerId, subscriptionCartInfo.interval]);
 
   // 決済ボタン押下時に必ず注文ドラフトを作成する（レース回避）
   const ensureOrderDraft = async (shippingData: any) => {
@@ -1902,6 +1959,7 @@ const Checkout = () => {
       coupon_code: appliedCoupon?.code || null,
       coupon_name: appliedCoupon?.name || null,
       coupon_note: appliedCoupon?.note || null,
+      coupon_discount_type: appliedCoupon?.discount_type || null,
       total: total,
       event_miles_used: eventMilesUsed,
       payment_status: 'pending',
@@ -2788,7 +2846,7 @@ const Checkout = () => {
                             ※ Vercel の Environment Variables に登録後、再デプロイしてください
                           </span>
                         </div>
-                      ) : paymentClientSecret ? (
+                      ) : paymentClientSecret && readyCheckout === paymentContext && !shippingCouponIssue ? (
                         <>
                           {purchaseIssue && (
                             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
@@ -2900,14 +2958,15 @@ const Checkout = () => {
                   {!subscriptionCartInfo.isSubscriptionCart && (
                   <div className="pt-4 border-t border-gray-200">
                     <h3 className="text-sm font-medium mb-3">クーポンコード</h3>
-                    {appliedCoupon ? (
+                    {selectedCoupon ? (
                       <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-3">
                         <div className="flex items-center justify-between">
                           <div>
-                            <p className="text-sm font-medium text-green-900">{appliedCoupon.name}</p>
-                            <p className="text-xs text-green-700">{appliedCoupon.code}</p>
-                            {appliedCoupon.discount_type === 'other' && appliedCoupon.note && (
-                              <p className="text-xs text-green-700 mt-1">🎁 {appliedCoupon.note}</p>
+                            <p className="text-sm font-medium text-green-900">{selectedCoupon.name}</p>
+                            <p className="text-xs text-green-700">{selectedCoupon.code}</p>
+                            {shippingCouponIssue && <p role="alert" className="text-sm text-red-700">{shippingCouponIssue}</p>}
+                            {selectedCoupon.discount_type === 'other' && selectedCoupon.note && (
+                              <p className="text-xs text-green-700 mt-1">🎁 {selectedCoupon.note}</p>
                             )}
                           </div>
                           <button
@@ -3032,16 +3091,16 @@ const Checkout = () => {
                       <span className="text-gray-600">小計</span>
                       <span className="font-serif">¥{subtotal.toLocaleString()}</span>
                     </div>
-                    {discountAmount > 0 && (
-                      <div className="flex justify-between text-sm text-green-600">
-                        <span>割引</span>
-                        <span className="font-serif">-¥{discountAmount.toLocaleString()}</span>
-                      </div>
-                    )}
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">送料</span>
                       <span className="font-serif">¥{shippingCost.toLocaleString()}</span>
                     </div>
+                    {discountAmount > 0 && (
+                      <div className="flex justify-between text-sm text-green-600">
+                        <span>{appliedCoupon?.discount_type === 'free_shipping' ? RICE_POSTAGE_DISCOUNT_LABEL : '割引'}</span>
+                        <span className="font-serif">-¥{discountAmount.toLocaleString()}</span>
+                      </div>
+                    )}
                     {eventMilesUsed > 0 && (
                       <div className="flex justify-between text-sm text-amber-700">
                         <span>イベントマイル利用</span>
