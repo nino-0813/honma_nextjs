@@ -1,5 +1,6 @@
 'use client';
 
+import { RICE_POSTAGE_DISCOUNT_LABEL } from '@/lib/riceShippingCoupon';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -34,6 +35,7 @@ interface OrderDetailData {
   discount_amount: number | null;
   coupon_code?: string | null;
   coupon_name?: string | null;
+  coupon_discount_type?: string | null;
   coupon_note?: string | null;
   total: number;
   payment_status: string;
@@ -314,7 +316,7 @@ const OrderDetail = () => {
               </div>
               {order.discount_amount && order.discount_amount > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">割引</span>
+                  <span className="text-gray-600">{order.coupon_discount_type === 'free_shipping' ? RICE_POSTAGE_DISCOUNT_LABEL : '割引'}</span>
                   <span className="text-red-600">-¥{order.discount_amount.toLocaleString()}</span>
                 </div>
               )}

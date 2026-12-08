@@ -3,7 +3,7 @@
 import React, { useState, useContext, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { riceShippingQuote } from '@/lib/riceShippingCoupon';
+import { isRiceProduct, riceShippingDiscount, RICE_POSTAGE_DISCOUNT_LABEL, type RiceCouponLine } from '@/lib/riceShippingCoupon';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { CartContext } from '@/providers/CartProvider';
@@ -78,7 +78,7 @@ const getPrefectureFromPostalCode = (postalCode: string): string | null => {
   return null;
 };
 
-import { getAreaFromPrefecture, getAreaFee, getMinPlanForSizeFees, datedShipmentShippingPlan } from '@/lib/shippingRates';
+import { getAreaFromPrefecture, getAreaFee, getMinPlanForSizeFees, datedShipmentShippingPlan, singlePurchaseShippingPlan } from '@/lib/shippingRates';
 
 const resolvePrefectureForShipping = (formData: any): string | null => {
   // 住所検索（Zipcloud）で入ってきた都道府県を最優先（郵便番号テーブルは網羅できないため）
@@ -339,6 +339,13 @@ const CheckoutForm = ({ formData, total, clientSecret, onSuccess, shippingCostIs
       </div>
     </form>
   );
+};
+
+type CheckoutShippingPlan = {
+  totalCost: number;
+  byMethod: Record<string, { cost: number; itemsText: string; sizeBreakdownText?: string }>;
+  lines?: { item: RiceCouponLine; cost: number }[];
+  issue?: string;
 };
 
 const Checkout = () => {
@@ -866,7 +873,8 @@ const Checkout = () => {
     return shippingMethods.filter(m => methodIds.has(m.id));
   }, [cartItems, shippingMethods, productShippingMethodIds]);
 
-  const shippingPlan = useMemo(() => {
+  const hasSinglePurchaseRice = !subscriptionCartInfo.isSubscriptionCart && cartItems.some(item => isRiceProduct(item.product));
+  const shippingPlan = useMemo<CheckoutShippingPlan>(() => {
     const empty = {
       totalCost: 0,
       byMethod: {} as Record<string, { cost: number; itemsText: string; sizeBreakdownText?: string }>,
@@ -883,6 +891,22 @@ const Checkout = () => {
     const prefecture = resolvePrefectureForShipping(shippingData);
     const areaKey = prefecture ? getAreaFromPrefecture(prefecture) : null;
     if (!areaKey) return empty;
+
+    if (hasSinglePurchaseRice) {
+      const items = cartItems.map(item => {
+        const variant = getCartItemVariantLabel(item);
+        return {
+          product: item.product, product_id: item.product.id, purchaseType: item.purchaseType,
+          title: variant ? `${item.product.title}（${variant}）` : item.product.title,
+          quantity: item.quantity, free: Boolean(item.product.isFreeShipping)
+        };
+      });
+      try {
+        return singlePurchaseShippingPlan(items, productShippingMethodIds, shippingMethods, prefecture!, formData.shippingMethod);
+      } catch (error) {
+        return { ...empty, issue: error instanceof Error ? error.message : '商品ごとの送料を計算できません' };
+      }
+    }
 
     if (subscriptionCartInfo.isSubscriptionCart && subscriptionCartInfo.interval !== 'weekly' && subscriptionCartInfo.interval !== 'biweekly') {
       const now = new Date();
@@ -988,6 +1012,7 @@ const Checkout = () => {
 
     return { totalCost, byMethod };
   }, [
+    hasSinglePurchaseRice,
     formData.postalCode,
     formData.prefecture,
     formData.shippingMethod,
@@ -1058,7 +1083,7 @@ const Checkout = () => {
   
   // 送料が0円になる理由を判定
   const getShippingCostIssue = (): string | null => {
-    if ('issue' in shippingPlan && shippingPlan.issue) return String(shippingPlan.issue);
+    if (shippingPlan.issue) return shippingPlan.issue;
     if (cartItems.length === 0) return null; // カートが空の場合はチェックしない
     
     // 配送先情報を決定（購入者情報と異なる場合は配送先情報を使用）
@@ -1166,12 +1191,11 @@ const Checkout = () => {
   
   const couponPrefecture = resolvePrefectureForShipping(useDifferentShippingAddress ? shippingAddressData : formData) || '';
   const quoteShippingCoupon = (allowed: string[] | null) => {
+    if (!hasSinglePurchaseRice) throw new Error('このクーポンはお米の単品購入に使えます。');
     if (!couponPrefecture) throw new Error('配送先の都道府県を入力してください。');
-    const lines = cartItems.map(item => ({ product_id: item.product.id, product: item.product, title: item.product.title,
-      free: Boolean(item.product.isFreeShipping), quantity: item.quantity, purchaseType: item.purchaseType }));
-    const quote = riceShippingQuote(lines, allowed, productShippingMethodIds, shippingMethods, couponPrefecture, formData.shippingMethod);
-    if (quote.shipping !== shippingCost) throw new Error('送料を確認中です。配送先と発送方法を確認してください。');
-    return quote.discount;
+    if (shippingPlan.issue) throw new Error(shippingPlan.issue);
+    if (!shippingPlan.lines) throw new Error('配送先と商品の発送方法を確認してください。');
+    return riceShippingDiscount(shippingPlan.lines, allowed);
   };
   let shippingDiscount = 0;
   let shippingCouponIssue = '';
@@ -1689,7 +1713,7 @@ const Checkout = () => {
   useEffect(() => {
     const upsertOrderDraft = async () => {
     if (!supabase || !authUser) return;
-      if (!paymentIntentId) return;
+      if (!paymentIntentId || readyCheckout !== paymentContext || shippingCouponIssue) return;
       if (!cartItems.length || total <= 0) return;
 
       try {
@@ -1817,6 +1841,7 @@ const Checkout = () => {
           coupon_code: appliedCoupon?.code || null,
           coupon_name: appliedCoupon?.name || null,
           coupon_note: appliedCoupon?.note || null,
+          coupon_discount_type: appliedCoupon?.discount_type || null,
         total: total,
           event_miles_used: eventMilesUsed,
           payment_status: 'pending',
@@ -1868,7 +1893,7 @@ const Checkout = () => {
   };
 
     upsertOrderDraft();
-  }, [supabase, authUser, paymentIntentId, cartItems, total, subtotal, shippingCost, discountAmount, eventMilesUsed, appliedCoupon, formData, shippingPlan, useDifferentShippingAddress, shippingAddressData, stripeSubscriptionId, stripeCustomerId, subscriptionCartInfo.interval]);
+  }, [supabase, authUser, paymentIntentId, readyCheckout, paymentContext, shippingCouponIssue, cartItems, total, subtotal, shippingCost, discountAmount, eventMilesUsed, appliedCoupon, formData, shippingPlan, useDifferentShippingAddress, shippingAddressData, stripeSubscriptionId, stripeCustomerId, subscriptionCartInfo.interval]);
 
   // 決済ボタン押下時に必ず注文ドラフトを作成する（レース回避）
   const ensureOrderDraft = async (shippingData: any) => {
@@ -1934,6 +1959,7 @@ const Checkout = () => {
       coupon_code: appliedCoupon?.code || null,
       coupon_name: appliedCoupon?.name || null,
       coupon_note: appliedCoupon?.note || null,
+      coupon_discount_type: appliedCoupon?.discount_type || null,
       total: total,
       event_miles_used: eventMilesUsed,
       payment_status: 'pending',
@@ -2939,7 +2965,6 @@ const Checkout = () => {
                             <p className="text-sm font-medium text-green-900">{selectedCoupon.name}</p>
                             <p className="text-xs text-green-700">{selectedCoupon.code}</p>
                             {shippingCouponIssue && <p role="alert" className="text-sm text-red-700">{shippingCouponIssue}</p>}
-                            {selectedCoupon.discount_type === 'free_shipping' && !shippingCouponIssue && <p className="text-sm">送料から ¥{shippingDiscount.toLocaleString()} 引き</p>}
                             {selectedCoupon.discount_type === 'other' && selectedCoupon.note && (
                               <p className="text-xs text-green-700 mt-1">🎁 {selectedCoupon.note}</p>
                             )}
@@ -3066,16 +3091,16 @@ const Checkout = () => {
                       <span className="text-gray-600">小計</span>
                       <span className="font-serif">¥{subtotal.toLocaleString()}</span>
                     </div>
-                    {discountAmount > 0 && (
-                      <div className="flex justify-between text-sm text-green-600">
-                        <span>割引</span>
-                        <span className="font-serif">-¥{discountAmount.toLocaleString()}</span>
-                      </div>
-                    )}
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">送料</span>
                       <span className="font-serif">¥{shippingCost.toLocaleString()}</span>
                     </div>
+                    {discountAmount > 0 && (
+                      <div className="flex justify-between text-sm text-green-600">
+                        <span>{appliedCoupon?.discount_type === 'free_shipping' ? RICE_POSTAGE_DISCOUNT_LABEL : '割引'}</span>
+                        <span className="font-serif">-¥{discountAmount.toLocaleString()}</span>
+                      </div>
+                    )}
                     {eventMilesUsed > 0 && (
                       <div className="flex justify-between text-sm text-amber-700">
                         <span>イベントマイル利用</span>

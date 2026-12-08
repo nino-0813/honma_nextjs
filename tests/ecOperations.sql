@@ -36,4 +36,8 @@ BEGIN
   IF (SELECT count(*) FROM claim_review_invitations(5)) <> 1 OR EXISTS (SELECT 1 FROM claim_review_invitations(5))
     THEN RAISE EXCEPTION 'Invitation timing or duplicate claim'; END IF;
   INSERT INTO coupons VALUES (gen_random_uuid(),'free_shipping');
+  UPDATE orders SET coupon_discount_type='free_shipping' WHERE id=md5('1')::uuid;
+  IF (SELECT count(*) FROM orders WHERE coupon_discount_type='free_shipping') <> 1 THEN
+    RAISE EXCEPTION 'Order shipping discount snapshot';
+  END IF;
 END $$;
