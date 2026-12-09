@@ -34,10 +34,14 @@ function getProductTitleLines(title: string): string[] {
   const normalized = title.replace(/\s+/g, ' ').trim();
   const structuredMatch = normalized.match(/^【([^】]+)】\s*(.*)$/);
   if (structuredMatch) {
-    const [, variety, remainder] = structuredMatch;
-    const farming = FARMING_TERMS.find((term) => remainder.includes(term)) ?? '';
+    const [, label, rest] = structuredMatch;
+    const farming = FARMING_TERMS.find((term) => rest.includes(term)) ?? '';
     // 一覧（collections）と同じく、お米の定型商品名以外は【】の中と残りをそのまま表示する。
-    if (!farming) return [variety, remainder.trim()].filter(Boolean);
+    if (!farming) return [label, rest.trim()].filter(Boolean);
+    // 「【贈答用】【従来コシヒカリ】…」のように【】が続く場合は品種名も1行目に含める。
+    const nested = rest.match(/^【([^】]+)】\s*(.*)$/);
+    const variety = nested ? `${label} ${nested[1]}` : label;
+    const remainder = nested ? nested[2] : rest;
     const amount = remainder.match(/(?:\d+(?:\.\d+)?\s*kg|\d+合(?:\s*[×xX]\s*\d+個)?)/i)?.[0]
       ?.replace(/\s+/g, '') ?? '';
     const year = remainder.match(/令和\s*\d+年(?:度|産)?/)?.[0]

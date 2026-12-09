@@ -38,9 +38,13 @@ const FARMING_TERMS = ['農薬・化学肥料不使用栽培', '無農薬無化�
 function getProductTitleParts(title: string) {
   const matched = title.match(/^【([^】]+)】\s*(.*)$/);
   if (!matched) return { primary: title, secondary: '', tertiary: '' };
-  const [, name, remainder] = matched;
-  const farming = FARMING_TERMS.find((term) => remainder.includes(term));
-  if (!farming) return { primary: name, secondary: '', tertiary: remainder.trim() };
+  const [, label, rest] = matched;
+  const farming = FARMING_TERMS.find((term) => rest.includes(term));
+  if (!farming) return { primary: label, secondary: '', tertiary: rest.trim() };
+  // 「【贈答用】【従来コシヒカリ】…」のように【】が続く場合は品種名も1行目に含める。
+  const nested = rest.match(/^【([^】]+)】\s*(.*)$/);
+  const name = nested ? `${label} ${nested[1]}` : label;
+  const remainder = nested ? nested[2] : rest;
 
   const amount = remainder.match(/(?:\d+(?:\.\d+)?\s*kg|\d+合(?:\s*[×xX]\s*\d+個)?)/i)?.[0] ?? '';
   const year = remainder.match(/令和\s*\d+年(?:度|産)?/)?.[0]
