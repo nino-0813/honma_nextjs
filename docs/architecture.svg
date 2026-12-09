@@ -1,0 +1,341 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2700" height="3330" viewBox="-40 -250 2700 3330"><rect x="-40" y="-250" width="2700" height="3330" fill="#fff"/>
+<defs><marker id="me67700" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#e67700" stroke-width="2"/></marker><marker id="se67700" markerWidth="12" markerHeight="12" refX="2" refY="6" orient="auto"><path d="M12,0 L1,6 L12,12" fill="none" stroke="#e67700" stroke-width="2"/></marker><marker id="md9480f" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#d9480f" stroke-width="2"/></marker><marker id="sd9480f" markerWidth="12" markerHeight="12" refX="2" refY="6" orient="auto"><path d="M12,0 L1,6 L12,12" fill="none" stroke="#d9480f" stroke-width="2"/></marker><marker id="m495057" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#495057" stroke-width="2"/></marker><marker id="s495057" markerWidth="12" markerHeight="12" refX="2" refY="6" orient="auto"><path d="M12,0 L1,6 L12,12" fill="none" stroke="#495057" stroke-width="2"/></marker><marker id="m1971c2" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#1971c2" stroke-width="2"/></marker><marker id="s1971c2" markerWidth="12" markerHeight="12" refX="2" refY="6" orient="auto"><path d="M12,0 L1,6 L12,12" fill="none" stroke="#1971c2" stroke-width="2"/></marker><marker id="m5f3dc4" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#5f3dc4" stroke-width="2"/></marker><marker id="s5f3dc4" markerWidth="12" markerHeight="12" refX="2" refY="6" orient="auto"><path d="M12,0 L1,6 L12,12" fill="none" stroke="#5f3dc4" stroke-width="2"/></marker></defs>
+<rect x="-20" y="130" width="360" height="1000" rx="8" fill="#fffdf3" stroke="#e67700" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="400" y="130" width="440" height="1000" rx="8" fill="#f3f9ff" stroke="#1971c2" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="900" y="130" width="520" height="1000" rx="8" fill="#f4fcf5" stroke="#2b8a3e" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="1480" y="130" width="460" height="1000" rx="8" fill="#fff8f1" stroke="#d9480f" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="400" y="1220" width="1540" height="620" rx="8" fill="#f8f5ff" stroke="#5f3dc4" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="-20" y="1920" width="1960" height="400" rx="8" fill="#f8f9fa" stroke="#495057" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="0" y="180" width="320" height="170" rx="8" fill="#fff3bf" stroke="#e67700" stroke-width="2"/>
+<rect x="0" y="520" width="320" height="150" rx="8" fill="#fff3bf" stroke="#e67700" stroke-width="2"/>
+<rect x="0" y="930" width="320" height="170" rx="8" fill="#fff3bf" stroke="#e67700" stroke-width="2"/>
+<rect x="420" y="180" width="400" height="200" rx="8" fill="#d0ebff" stroke="#1971c2" stroke-width="2"/>
+<rect x="420" y="400" width="400" height="100" rx="8" fill="#d0ebff" stroke="#1971c2" stroke-width="2"/>
+<rect x="420" y="520" width="400" height="120" rx="8" fill="#d0ebff" stroke="#1971c2" stroke-width="2"/>
+<rect x="420" y="660" width="400" height="220" rx="8" fill="#d0ebff" stroke="#1971c2" stroke-width="2"/>
+<rect x="920" y="180" width="480" height="150" rx="8" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2"/>
+<rect x="920" y="345" width="480" height="150" rx="8" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2"/>
+<rect x="920" y="510" width="480" height="110" rx="8" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2"/>
+<rect x="920" y="635" width="480" height="110" rx="8" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2"/>
+<rect x="920" y="760" width="480" height="100" rx="8" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2"/>
+<rect x="920" y="875" width="480" height="90" rx="8" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2"/>
+<rect x="920" y="980" width="480" height="135" rx="8" fill="#e9ecef" stroke="#495057" stroke-width="2"/>
+<rect x="1500" y="180" width="420" height="95" rx="8" fill="#ffe8cc" stroke="#d9480f" stroke-width="2"/>
+<rect x="1500" y="290" width="420" height="70" rx="8" fill="#ffe8cc" stroke="#d9480f" stroke-width="2"/>
+<rect x="1500" y="375" width="420" height="140" rx="8" fill="#ffe8cc" stroke="#d9480f" stroke-width="2"/>
+<rect x="1500" y="530" width="420" height="130" rx="8" fill="#ffe8cc" stroke="#d9480f" stroke-width="2"/>
+<rect x="1500" y="675" width="420" height="90" rx="8" fill="#ffe8cc" stroke="#d9480f" stroke-width="2"/>
+<rect x="1500" y="780" width="420" height="80" rx="8" fill="#ffe8cc" stroke="#d9480f" stroke-width="2"/>
+<rect x="1500" y="1000" width="420" height="100" rx="8" fill="#ffe8cc" stroke="#d9480f" stroke-width="2"/>
+<rect x="420" y="1295" width="385" height="165" rx="8" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<rect x="820" y="1295" width="385" height="165" rx="8" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<rect x="1220" y="1295" width="385" height="165" rx="8" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<rect x="420" y="1470" width="385" height="165" rx="8" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<rect x="820" y="1470" width="385" height="165" rx="8" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<rect x="1220" y="1470" width="385" height="165" rx="8" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<rect x="420" y="1645" width="385" height="165" rx="8" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<rect x="820" y="1645" width="385" height="165" rx="8" fill="#ffffff" stroke="#5f3dc4" stroke-width="2"/>
+<rect x="1620" y="1295" width="300" height="120" rx="8" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<rect x="1620" y="1430" width="300" height="100" rx="8" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<rect x="1620" y="1545" width="300" height="265" rx="8" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<rect x="0" y="1990" width="320" height="150" rx="8" fill="#e9ecef" stroke="#495057" stroke-width="2"/>
+<rect x="420" y="1990" width="340" height="150" rx="8" fill="#e9ecef" stroke="#495057" stroke-width="2"/>
+<rect x="860" y="1990" width="380" height="150" rx="8" fill="#e9ecef" stroke="#495057" stroke-width="2"/>
+<rect x="1340" y="1990" width="560" height="150" rx="8" fill="#e9ecef" stroke="#495057" stroke-width="2"/>
+<rect x="420" y="2170" width="820" height="120" rx="8" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="1340" y="2170" width="560" height="120" rx="8" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="320,250 420,260" fill="none" stroke="#e67700" stroke-width="2" marker-end="url(#me67700)"/>
+<rect x="311.35" y="243.875" width="117.3" height="22.25" rx="8" fill="#ffffff" stroke="#e67700" stroke-width="1"/>
+<polyline points="320,320 420,560" fill="none" stroke="#e67700" stroke-width="2" marker-end="url(#me67700)"/>
+<rect x="331.5" y="428.875" width="77" height="22.25" rx="8" fill="#ffffff" stroke="#e67700" stroke-width="1"/>
+<polyline points="320,595 420,740" fill="none" stroke="#e67700" stroke-width="2" marker-end="url(#me67700)"/>
+<rect x="312.0" y="656.375" width="116" height="22.25" rx="8" fill="#ffffff" stroke="#e67700" stroke-width="1"/>
+<polyline points="320,1015 920,920" fill="none" stroke="#e67700" stroke-width="2" marker-end="url(#me67700)"/>
+<rect x="564.275" y="956.375" width="111.45000000000002" height="22.25" rx="8" fill="#ffffff" stroke="#e67700" stroke-width="1"/>
+<polyline points="820,440 920,250" fill="none" stroke="#1971c2" stroke-width="2" marker-end="url(#m1971c2)"/>
+<rect x="804.85" y="333.875" width="130.3" height="22.25" rx="8" fill="#ffffff" stroke="#1971c2" stroke-width="1"/>
+<polyline points="820,590 920,420" fill="none" stroke="#1971c2" stroke-width="2" marker-end="url(#m1971c2)"/>
+<rect x="825.0" y="493.875" width="90" height="22.25" rx="8" fill="#ffffff" stroke="#1971c2" stroke-width="1"/>
+<polyline points="820,330 920,560" fill="none" stroke="#1971c2" stroke-width="2" marker-end="url(#m1971c2)"/>
+<rect x="805.5" y="433.875" width="129" height="22.25" rx="8" fill="#ffffff" stroke="#1971c2" stroke-width="1"/>
+<polyline points="820,800 920,810" fill="none" stroke="#1971c2" stroke-width="2" marker-end="url(#m1971c2)"/>
+<rect x="831.5" y="793.875" width="77" height="22.25" rx="8" fill="#ffffff" stroke="#1971c2" stroke-width="1"/>
+<polyline points="1400,230 1500,420" fill="none" stroke="#d9480f" stroke-width="2" marker-end="url(#md9480f)"/>
+<rect x="1384.85" y="313.875" width="130.3" height="22.25" rx="8" fill="#ffffff" stroke="#d9480f" stroke-width="1"/>
+<polyline points="1500,490 1400,300" fill="none" stroke="#d9480f" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#md9480f)"/>
+<rect x="1391.35" y="383.875" width="117.3" height="22.25" rx="8" fill="#ffffff" stroke="#d9480f" stroke-width="1"/>
+<polyline points="1400,420 1500,500" fill="none" stroke="#d9480f" stroke-width="2" marker-end="url(#md9480f)"/>
+<rect x="1418.0" y="448.875" width="64" height="22.25" rx="8" fill="#ffffff" stroke="#d9480f" stroke-width="1"/>
+<polyline points="1400,690 1500,595" fill="none" stroke="#d9480f" stroke-width="2" marker-end="url(#md9480f)"/>
+<rect x="1411.5" y="631.375" width="77" height="22.25" rx="8" fill="#ffffff" stroke="#d9480f" stroke-width="1"/>
+<polyline points="1400,720 1500,720" fill="none" stroke="#d9480f" stroke-width="2" marker-end="url(#md9480f)"/>
+<rect x="1418.0" y="708.875" width="64" height="22.25" rx="8" fill="#ffffff" stroke="#d9480f" stroke-width="1"/>
+<polyline points="1400,810 1500,820" fill="none" stroke="#d9480f" stroke-width="2" marker-end="url(#md9480f)"/>
+<rect x="1418.0" y="803.875" width="64" height="22.25" rx="8" fill="#ffffff" stroke="#d9480f" stroke-width="1"/>
+<polyline points="620,180 620,95 1870,95 1870,180" fill="none" stroke="#d9480f" stroke-width="2" marker-end="url(#md9480f)"/>
+<rect x="1109.0" y="83.875" width="272" height="22.25" rx="8" fill="#ffffff" stroke="#d9480f" stroke-width="1"/>
+<polyline points="560,1130 560,1295" fill="none" stroke="#5f3dc4" stroke-width="2" marker-end="url(#m5f3dc4)"/>
+<rect x="469.5" y="1193.25" width="181" height="38.5" rx="8" fill="#ffffff" stroke="#5f3dc4" stroke-width="1"/>
+<polyline points="1160,1130 1160,1295" fill="none" stroke="#5f3dc4" stroke-width="2" marker-end="url(#m5f3dc4)"/>
+<rect x="1056.5" y="1193.25" width="207" height="38.5" rx="8" fill="#ffffff" stroke="#5f3dc4" stroke-width="1"/>
+<polyline points="1770,1100 1770,1295" fill="none" stroke="#5f3dc4" stroke-width="2" marker-end="url(#m5f3dc4)" marker-start="url(#s5f3dc4)"/>
+<rect x="1710.05" y="1186.375" width="119.9" height="22.25" rx="8" fill="#ffffff" stroke="#5f3dc4" stroke-width="1"/>
+<polyline points="320,2065 420,2065" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#m495057)"/>
+<rect x="349.7" y="2053.875" width="40.6" height="22.25" rx="8" fill="#ffffff" stroke="#495057" stroke-width="1"/>
+<polyline points="760,2065 860,2065" fill="none" stroke="#495057" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#m495057)"/>
+<rect x="784.5" y="2053.875" width="51" height="22.25" rx="8" fill="#ffffff" stroke="#495057" stroke-width="1"/>
+<polyline points="1240,2065 1340,2065" fill="none" stroke="#495057" stroke-width="2" marker-end="url(#m495057)"/>
+<rect x="1271.0" y="2053.875" width="38" height="22.25" rx="8" fill="#ffffff" stroke="#495057" stroke-width="1"/>
+<polyline points="160,1990 160,1880 380,1880 380,1560 420,1560" fill="none" stroke="#495057" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#m495057)"/>
+<rect x="207.775" y="1868.875" width="124.45" height="22.25" rx="8" fill="#ffffff" stroke="#495057" stroke-width="1"/>
+<polyline points="1150,1990 1150,1880 1960,1880 1960,940 1450,940 1450,1047 1404,1047" fill="none" stroke="#495057" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#m495057)"/>
+<rect x="1895.5" y="1398.875" width="129" height="22.25" rx="8" fill="#ffffff" stroke="#495057" stroke-width="1"/>
+<rect x="2020" y="130" width="600" height="400" rx="8" fill="#ffffff" stroke="#868e96" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="2040" y="180" width="50" height="26" rx="8" fill="#fff3bf" stroke="#e67700" stroke-width="2"/>
+<rect x="2040" y="218" width="50" height="26" rx="8" fill="#d0ebff" stroke="#1971c2" stroke-width="2"/>
+<rect x="2040" y="256" width="50" height="26" rx="8" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2"/>
+<rect x="2040" y="294" width="50" height="26" rx="8" fill="#ffe8cc" stroke="#d9480f" stroke-width="2"/>
+<rect x="2040" y="332" width="50" height="26" rx="8" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+<rect x="2040" y="370" width="50" height="26" rx="8" fill="#e9ecef" stroke="#495057" stroke-width="2"/>
+<rect x="2040" y="408" width="50" height="26" rx="8" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="2020" y="570" width="600" height="420" rx="8" fill="#f3f9ff" stroke="#1971c2" stroke-width="2"/>
+<rect x="2020" y="1020" width="600" height="380" rx="8" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="0" y="-194.0" font-size="36" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">イケベジ（ikevege）オンラインショップ　システム構成図</text>
+<text x="0" y="-158.0" font-size="17" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#495057">honma_nextjs リポジトリのソースコード（2026-12-09 時点・コミット 8ee4d84）をもとに作成。赤い点線の箱は、コードだけでは確認できない部分です。</text>
+<text x="0" y="-128.0" font-size="17" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#495057">左から右へ「人 → 画面 → サーバーの処理 → 外部サービス」、下段が「データの保管場所」と「公開の仕組み」です。</text>
+<text x="-6" y="162.0" font-size="22" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#e67700">① 使う人・データの入口</text>
+<text x="414" y="162.0" font-size="22" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1971c2">② 画面（フロントエンド）</text>
+<text x="914" y="162.0" font-size="22" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#2b8a3e">③ サーバーの処理（バックエンド /api）</text>
+<text x="1494" y="162.0" font-size="22" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#d9480f">④ 外部サービス（外部API）</text>
+<text x="414" y="1252.0" font-size="22" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#5f3dc4">⑤ データの保管場所（Supabase：データベース・ログイン・画像）</text>
+<text x="-6" y="1952.0" font-size="22" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#495057">⑥ デプロイ・公開の仕組み</text>
+<text x="10" y="233.125" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🙋 お客様（スマホ・PC）</text>
+<text x="10" y="251.875" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">会員登録・ログインして買い物</text>
+<text x="10" y="270.625" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・商品を見る／カートに入れる</text>
+<text x="10" y="289.375" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・購入（ログイン必須）</text>
+<text x="10" y="308.125" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・定期便の変更、口コミ投稿</text>
+<text x="10" y="572.5" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🧑‍🌾 お店のスタッフ（管理者）</text>
+<text x="10" y="591.25" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">管理画面にログインして運営</text>
+<text x="10" y="610.0" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・注文／発送、商品、在庫</text>
+<text x="10" y="628.75" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・顧客、定期便、口コミ、分析</text>
+<text x="10" y="983.125" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">📄 外部販売の記録シート</text>
+<text x="10" y="1001.875" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">食べチョク・さとふる等、</text>
+<text x="10" y="1020.625" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">他の販売先の注文をまとめた</text>
+<text x="10" y="1039.375" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">スプレッドシート。GAS（Google</text>
+<text x="10" y="1058.125" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">のスクリプト）が自動送信</text>
+<text x="430" y="248.125" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🛒 公開サイト（app/(main)）</text>
+<text x="430" y="266.875" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">トップ／商品一覧・商品詳細／定期便案内</text>
+<text x="430" y="285.625" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">ブログ／口コミ一覧・投稿／FAQ／お問い合わせ</text>
+<text x="430" y="304.375" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">会社案内・特定商取引法表記 など</text>
+<text x="430" y="323.125" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">※ 商品・ブログ等はデータベースから直接取得</text>
+<text x="430" y="436.875" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">💳 購入画面（/checkout）</text>
+<text x="430" y="455.625" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">カート → お届け先入力 → 支払い</text>
+<text x="430" y="474.375" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">（カード入力欄は Stripe の部品）</text>
+<text x="430" y="557.5" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">👤 マイページ（/mypage）</text>
+<text x="430" y="576.25" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">注文履歴・領収書／登録情報の変更</text>
+<text x="430" y="595.0" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">定期便のスキップ・周期変更・解約</text>
+<text x="430" y="613.75" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">カードの変更</text>
+<text x="430" y="728.75" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🛠 管理画面（/admin）</text>
+<text x="430" y="747.5" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">ダッシュボード／注文・発送（ヤマト用Excel出力）</text>
+<text x="430" y="766.25" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">商品・配送方法・クーポン／在庫（米・椎茸）</text>
+<text x="430" y="785.0" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">顧客・紹介者／定期便／口コミ／問い合わせ</text>
+<text x="430" y="803.75" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">ブログ／売上分析・財務</text>
+<text x="430" y="822.5" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">※ ログイン後、管理者フラグ（is_admin）で判定</text>
+<text x="420" y="1054.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1971c2">技術：Next.js 14（React）＋ Tailwind CSS</text>
+<text x="420" y="1071.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1971c2">画面はお客様のブラウザ上で動き、</text>
+<text x="420" y="1089.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1971c2">一部のデータは Supabase から直接読み書き</text>
+<text x="930" y="225.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">💴 注文・決済</text>
+<text x="930" y="242.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">create-payment-intent（支払いの準備）</text>
+<text x="930" y="260.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">stripe-webhook（Stripeからの結果通知を受信→</text>
+<text x="930" y="277.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">　注文を「支払済」に・在庫を減らす・確認メール）</text>
+<text x="930" y="295.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">start-set-eligibility ほか</text>
+<text x="930" y="390.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🔁 定期便</text>
+<text x="930" y="407.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">create-subscription / skip-subscription</text>
+<text x="930" y="425.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">update-subscription-（interval・product・address）</text>
+<text x="930" y="442.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">cancel-subscription / update-payment-method</text>
+<text x="930" y="460.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">sync-subscription / subscription-gift-eligibility</text>
+<text x="930" y="544.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">⭐ 口コミ・紹介</text>
+<text x="930" y="561.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">reviews（口コミ投稿：購入者のみ）</text>
+<text x="930" y="579.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">review-invitations（口コミ依頼メール）</text>
+<text x="930" y="596.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">track-referral（紹介コードの記録）</text>
+<text x="930" y="669.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">✉️ メール・お問い合わせ</text>
+<text x="930" y="686.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">inquiry-notify（問い合わせ通知）</text>
+<text x="930" y="704.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">admin/send-shipping-email（発送のお知らせ）</text>
+<text x="930" y="721.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">send-email（管理画面からの一括メール）</text>
+<text x="930" y="789.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🛠 管理用</text>
+<text x="930" y="806.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">admin/（定期便の解約・未完了の整理・</text>
+<text x="930" y="824.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">紹介の手入力・椎茸の在庫基準）</text>
+<text x="930" y="841.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">fetch-note-articles（note記事の取込）</text>
+<text x="930" y="907.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">📥 外部シート取込</text>
+<text x="930" y="925.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">external-sheet-sync（合言葉で認証し、</text>
+<text x="930" y="942.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">取込待ちデータとして保存）</text>
+<text x="930" y="1017.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">⏰ 定期実行（Vercel Cron）</text>
+<text x="930" y="1035.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">毎日 18:00 口コミ依頼メールを送る</text>
+<text x="930" y="1052.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">毎日  0:00 期限切れの銀行振込を取消</text>
+<text x="930" y="1070.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">毎日  0:00 定期便の変更予約を反映</text>
+<text x="930" y="1087.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">（vercel.json の設定。時刻は日本時間に換算）</text>
+<text x="1510" y="215.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">📈 アクセス解析</text>
+<text x="1510" y="232.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">Google Analytics 4／Vercel Analytics</text>
+<text x="1510" y="250.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">（アクセス・購入の計測。ブラウザから送信）</text>
+<text x="1510" y="321.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">📮 郵便番号検索</text>
+<text x="1510" y="339.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">zipcloud（郵便番号→住所の自動入力）</text>
+<text x="1510" y="424.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">💳 Stripe（決済）</text>
+<text x="1510" y="441.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">カード決済・銀行振込・定期課金</text>
+<text x="1510" y="459.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">カード番号はStripeが直接受け取り、</text>
+<text x="1510" y="476.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">お店のサーバーには保存しない</text>
+<text x="1510" y="574.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">📧 Brevo（自動メール配信）</text>
+<text x="1510" y="591.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">テンプレートを使った自動メール</text>
+<text x="1510" y="609.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">注文確認・銀行振込案内・発送通知</text>
+<text x="1510" y="626.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">問い合わせ通知・口コミ依頼</text>
+<text x="1510" y="707.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">📨 Resend（一括メール）</text>
+<text x="1510" y="725.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">管理画面から複数のお客様へ</text>
+<text x="1510" y="742.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">一斉にメールを送るときに使用</text>
+<text x="1510" y="807.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">📝 note（RSS）</text>
+<text x="1510" y="825.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">管理画面で指定したnoteのRSSから</text>
+<text x="1510" y="842.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">ブログ記事を取り込む</text>
+<text x="1510" y="1037.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🔑 Google ログイン</text>
+<text x="1510" y="1055.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">「Googleでログイン」に使用</text>
+<text x="1510" y="1072.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">（Supabase の認証機能経由）</text>
+<text x="430" y="1278.0" font-size="16" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#5f3dc4">データベース（PostgreSQL）：主なテーブルを用途別にまとめたもの</text>
+<text x="430" y="1349.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🌾 商品・配送・クーポン</text>
+<text x="430" y="1366.125" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">products（商品）</text>
+<text x="430" y="1382.375" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">shipping_methods（配送方法）</text>
+<text x="430" y="1398.625" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">product_shipping_methods</text>
+<text x="430" y="1414.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">coupons／coupon_products</text>
+<text x="830" y="1349.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🧾 注文・決済</text>
+<text x="830" y="1366.125" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">orders（注文：会員IDで本人と紐付け）</text>
+<text x="830" y="1382.375" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">order_items（注文の明細）</text>
+<text x="830" y="1398.625" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">stripe_webhook_events（通知の重複防止）</text>
+<text x="830" y="1414.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">email_logs（送信記録）</text>
+<text x="1230" y="1349.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">👥 会員・顧客</text>
+<text x="1230" y="1366.125" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">profiles（会員情報・管理者フラグ）</text>
+<text x="1230" y="1382.375" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">customers／customer_sns_accounts</text>
+<text x="1230" y="1398.625" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">customer_referrers（紹介者）</text>
+<text x="1230" y="1414.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">event_mile_transactions（マイル）</text>
+<text x="430" y="1524.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🔁 定期便</text>
+<text x="430" y="1541.125" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">subscriptions（定期便の契約）</text>
+<text x="430" y="1557.375" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">subscription_cancellation_surveys</text>
+<text x="430" y="1573.625" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">（解約アンケート）</text>
+<text x="430" y="1589.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">kg_contract_plans／kg_delivery_slots ほか</text>
+<text x="830" y="1524.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">⭐ 口コミ・問い合わせ・ブログ</text>
+<text x="830" y="1541.125" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">reviews（口コミ・役に立った数）</text>
+<text x="830" y="1557.375" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">review_invitations（口コミ依頼）</text>
+<text x="830" y="1573.625" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">inquiries（お問い合わせ）</text>
+<text x="830" y="1589.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">blog_articles（ブログ）</text>
+<text x="1230" y="1516.75" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">📦 在庫・外部販売</text>
+<text x="1230" y="1533.0" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">inventory_seasons／varieties</text>
+<text x="1230" y="1549.25" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">inventory_external_sales</text>
+<text x="1230" y="1565.5" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">shiitake_stock_*（椎茸の在庫）</text>
+<text x="1230" y="1581.75" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">external_sheet_snapshots／</text>
+<text x="1230" y="1598.0" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">external_order_records、kg_movements ほか</text>
+<text x="430" y="1708.0" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">📊 分析・紹介売上</text>
+<text x="430" y="1724.25" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">analytics_yearly_targets（年間目標）</text>
+<text x="430" y="1740.5" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">referral_manual_sales（紹介の手入力）</text>
+<text x="430" y="1756.75" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">referral_refunds（紹介の返金）</text>
+<text x="830" y="1691.75" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🔗 主なつながり</text>
+<text x="830" y="1708.0" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">orders 1件 ─&lt; order_items 複数（注文と明細）</text>
+<text x="830" y="1724.25" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">会員（ログイン）─&lt; orders／subscriptions</text>
+<text x="830" y="1740.5" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">products ─&lt; coupon_products・配送方法</text>
+<text x="830" y="1756.75" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">reviews は 会員＋購入済みの注文 で投稿可</text>
+<text x="830" y="1773.0" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">※ テーブル一覧は SQL ファイルから抽出</text>
+<text x="1630" y="1335.5" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🔐 ログイン（Auth）</text>
+<text x="1630" y="1351.75" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">メール＋パスワード／Google</text>
+<text x="1630" y="1368.0" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">ログイン状態で本人のデータ</text>
+<text x="1630" y="1384.25" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">だけ見えるよう制御（RLS）</text>
+<text x="1630" y="1460.5" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🖼 画像保管（Storage）</text>
+<text x="1630" y="1476.75" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">product-images（商品画像）</text>
+<text x="1630" y="1493.0" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">review-images（口コミ写真・</text>
+<text x="1630" y="1509.25" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">非公開）</text>
+<text x="1630" y="1625.5" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">⚙️ DB内の処理（関数）</text>
+<text x="1630" y="1641.75" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">データベース側にも処理がある：</text>
+<text x="1630" y="1658.0" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・在庫を減らす</text>
+<text x="1630" y="1674.25" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・クーポン利用の記録</text>
+<text x="1630" y="1690.5" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・銀行振込の予約／取消</text>
+<text x="1630" y="1706.75" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・口コミの投稿可否判定</text>
+<text x="1630" y="1723.0" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・紹介売上・在庫の集計 など</text>
+<text x="1630" y="1739.25" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">（rpc で呼び出す関数）</text>
+<text x="10" y="2035.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">💻 開発用のMac</text>
+<text x="10" y="2052.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">Codex／Claude Code で編集</text>
+<text x="10" y="2070.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">/Volumes/NY33_work/Codex/</text>
+<text x="10" y="2087.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">honma_nextjs</text>
+<text x="10" y="2105.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">テスト：vitest・型チェック</text>
+<text x="430" y="2052.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🐙 GitHub（コードの保管庫）</text>
+<text x="430" y="2070.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">nino-0813/honma_nextjs</text>
+<text x="430" y="2087.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">main ブランチ</text>
+<text x="870" y="2035.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">▲ Vercel（サーバー・公開）</text>
+<text x="870" y="2052.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">プロジェクト：honma-nextjs</text>
+<text x="870" y="2070.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">Next.js をビルドして公開</text>
+<text x="870" y="2087.75" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">APIキー等の秘密の値は</text>
+<text x="870" y="2105.25" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">Vercelの環境変数に登録</text>
+<text x="1350" y="2044.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">🌐 公開されたサイト</text>
+<text x="1350" y="2061.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">https://www.ikevege.com（本番）</text>
+<text x="1350" y="2079.0" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">ikevege.com／honma-nextjs.vercel.app</text>
+<text x="1350" y="2096.5" font-size="14" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">online.ikevege.com → www へ自動転送</text>
+<text x="430" y="2218.625" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">❓ 不明：自動デプロイの設定</text>
+<text x="430" y="2234.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">GitHub へ push すると Vercel が自動でビルド・公開する設定かどうかは、リポジトリ内に設定ファイルがなく未確認。</text>
+<text x="430" y="2251.125" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">引き継ぎメモでは「SQLを先に適用してからデプロイ」の順を守る運用になっている。</text>
+<text x="1350" y="2218.625" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">❓ 不明：DBの変更の適用状況</text>
+<text x="1350" y="2234.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">migration_*.sql（約50本）は Supabase に手作業で適用。</text>
+<text x="1350" y="2251.125" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">本番DBにどこまで適用済みかはコードからは判別できない。</text>
+<text x="317.35" y="259.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#e67700">手順1 見る・買う</text>
+<text x="337.5" y="444.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#e67700">マイページ</text>
+<text x="318.0" y="672.375" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#e67700">ログインして運営</text>
+<text x="570.275" y="972.375" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#e67700">自動送信（GAS）</text>
+<text x="810.85" y="349.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1971c2">手順2 支払いの準備</text>
+<text x="831.0" y="509.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1971c2">定期便の変更</text>
+<text x="811.5" y="449.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1971c2">口コミ・問い合わせ</text>
+<text x="837.5" y="809.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1971c2">管理の操作</text>
+<text x="1390.85" y="329.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#d9480f">手順2 支払いを作成</text>
+<text x="1397.35" y="399.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#d9480f">手順4 結果を通知</text>
+<text x="1424.0" y="464.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#d9480f">定期課金</text>
+<text x="1417.5" y="647.375" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#d9480f">メール送信</text>
+<text x="1424.0" y="724.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#d9480f">一括送信</text>
+<text x="1424.0" y="819.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#d9480f">記事取込</text>
+<text x="1115.0" y="99.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#d9480f">画面から直接：アクセス計測・郵便番号検索</text>
+<text x="475.5" y="1209.25" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#5f3dc4">画面から直接 読み書き</text>
+<text x="475.5" y="1225.5" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#5f3dc4">（ログイン本人の範囲だけ）</text>
+<text x="1062.5" y="1209.25" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#5f3dc4">サーバー権限で 読み書き</text>
+<text x="1062.5" y="1225.5" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#5f3dc4">（注文確定・在庫・メール記録）</text>
+<text x="1716.05" y="1202.375" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#5f3dc4">Googleで本人確認</text>
+<text x="355.7" y="2069.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#495057">push</text>
+<text x="790.5" y="2069.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#495057">自動？</text>
+<text x="1277.0" y="2069.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#495057">公開</text>
+<text x="213.775" y="1884.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#495057">SQLを手作業で適用</text>
+<text x="1901.5" y="1414.875" font-size="13" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#495057">毎日自動で呼び出す</text>
+<text x="2034" y="162.0" font-size="22" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#868e96">凡例（色の意味）</text>
+<text x="2105" y="199.0" font-size="16" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">使う人・データの入口</text>
+<text x="2105" y="237.0" font-size="16" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">画面（お客様・スタッフが見るもの）</text>
+<text x="2105" y="275.0" font-size="16" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">サーバーの処理（お店のプログラム）</text>
+<text x="2105" y="313.0" font-size="16" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">外部サービス（他社のサービス）</text>
+<text x="2105" y="351.0" font-size="16" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">データの保管場所（Supabase）</text>
+<text x="2105" y="389.0" font-size="16" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">公開の仕組み・自動実行</text>
+<text x="2105" y="427.0" font-size="16" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">コードから確認できない部分</text>
+<text x="2040" y="470.0" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">矢印：実線＝データを送る／依頼する</text>
+<text x="2040" y="488.75" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">　　　点線＝条件つき・手作業・未確認の流れ</text>
+<text x="2030" y="663.75" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">お客様が商品を買うときの流れ</text>
+<text x="2030" y="682.5" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e"></text>
+<text x="2030" y="701.25" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">手順1 商品ページでカートに入れ、購入画面へ（ログイン必須）</text>
+<text x="2030" y="720.0" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">手順2 購入画面がサーバーに「支払いの準備」を依頼</text>
+<text x="2030" y="738.75" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">　 （create-payment-intent → Stripe）</text>
+<text x="2030" y="757.5" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">手順3 カード番号は Stripe の入力欄から Stripe へ直接送信</text>
+<text x="2030" y="776.25" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">　 注文は「支払い待ち」で orders に保存</text>
+<text x="2030" y="795.0" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">手順4 Stripe が支払い結果をサーバーへ通知（Webhook）</text>
+<text x="2030" y="813.75" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">手順5 サーバーが注文を「支払済」にし、在庫を減らし、</text>
+<text x="2030" y="832.5" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">　 Brevo で注文確認メールを送る</text>
+<text x="2030" y="851.25" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">手順6 スタッフが管理画面で発送準備（ヤマト用Excel出力）</text>
+<text x="2030" y="870.0" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">　 → 発送通知メール</text>
+<text x="2030" y="888.75" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">手順7 予定日になると、毎日の自動実行で口コミ依頼メールが届く</text>
+<text x="2030" y="907.5" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">手順8 お客様が口コミを投稿（購入履歴のある会員のみ）</text>
+<text x="2030" y="1112.5" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">コードだけでは分からない・未確認の部分</text>
+<text x="2030" y="1131.25" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e"></text>
+<text x="2030" y="1150.0" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・GitHub→Vercel の自動デプロイ設定（Vercel側の設定）</text>
+<text x="2030" y="1168.75" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・本番DBに適用済みの migration_*.sql の範囲</text>
+<text x="2030" y="1187.5" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">　（最新の口コミ制限SQLは未適用・未pushと引き継ぎメモに記載）</text>
+<text x="2030" y="1206.25" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・Brevo のメール本文（Brevo側のテンプレートで管理）</text>
+<text x="2030" y="1225.0" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・外部シート連携（GAS）の本番稼働：手順書では</text>
+<text x="2030" y="1243.75" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">　「GAS登録・本番適用・デプロイは未実施」と記載</text>
+<text x="2030" y="1262.5" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・Resend の送信元ドメインの設定状況</text>
+<text x="2030" y="1281.25" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・本番のテーブル構成が SQL ファイルと完全に一致するか</text>
+<text x="2030" y="1300.0" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">・管理画面の Basic 認証（middleware）は無効化済みで、</text>
+<text x="2030" y="1318.75" font-size="15" font-family="Hiragino Sans, Noto Sans JP, sans-serif" fill="#1e1e1e">　ログイン＋管理者フラグで守る方式</text>
+</svg>
