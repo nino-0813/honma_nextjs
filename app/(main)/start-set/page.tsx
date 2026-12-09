@@ -137,7 +137,7 @@ export default async function StartSetPage() {
                 </Link>
                 <Link
                   href="/collections/rice/yearly?view=lp"
-                  className="flex items-center justify-center rounded-full border border-primary py-4 text-sm text-primary hover:bg-primary hover:text-white transition-colors"
+                  className="flex items-center justify-center rounded-full border border-primary py-4 text-sm text-primary hover:border-yuunagi transition-colors"
                 >
                   定期便について見る
                 </Link>
@@ -189,14 +189,13 @@ export default async function StartSetPage() {
                   <div className="space-y-3"><Link href="/collections/rice/koshihikari" className="font-medium text-primary underline underline-offset-4">従来コシヒカリ（自然栽培）</Link><p>肥料も農薬も使わない「自然栽培」で育てた、イケベジの定番品種です。余計なものを加えず、お米が本来持つ生命力に寄り添うことで、コシヒカリの甘みを邪魔しない、すっきりとした味わいと豊かな風味を引き出しています。冷めてもおいしいのも特徴です。<br />育てているのは、山から流れる川の水がいちばん最初に入る田んぼから連なる、わずか8枚だけ。ほかの田んぼを通る前の、澄んだ水で育ったお米です。</p></div>
                   <div className="space-y-3"><Link href="/collections/rice/nikomaru" className="font-medium text-primary underline underline-offset-4">にこまる（無農薬無化学肥料）</Link><p>本来は西日本で多く栽培される品種「にこまる」。冷涼で秋の長い海洋性気候が特徴の佐渡で育てることで、この島でしか表現できない味わいが生まれました。<br />佐渡の銘酒から出る酒粕と、豊かな湖が育む牡蠣殻を肥料として活用し、地域で行き場を失っていた資源を土に還しながら育てています。大粒で贅沢な食感と豊かな甘みが持ち味で、第27回米・食味分析鑑定コンクール国際大会の国際総合部門にて金賞（最多得票）を受賞。「世界最高米」の原料米にも選ばれました。</p></div>
                   <div className="space-y-3"><Link href="/collections/rice/kamenoo" className="font-medium text-primary underline underline-offset-4">亀の尾（無農薬無化学肥料）</Link><p>明治時代に生まれ、コシヒカリやササニシキなど、現代の人気品種の祖先にあたる希少な品種「亀の尾」。粘りの強い現代のお米とは違う、さらりとした食感と、あっさりとした素朴な味わいが楽しめます。アミロースを多く含むお米で、一般的な品種に比べて、ゆっくりと消化されるといわれています。<br />田んぼには、佐渡で使われなくなった竹をチップにして堆肥化したものを混ぜ込んでいます。多孔質な竹が土の微生物のすみかとなり、時間をかけてゆっくりと栄養が届く土づくりを実践しています。</p></div>
+                  {/* 3品種の説明と同じ間隔・左端に揃える */}
+                  <div><RiceGuideModal /></div>
                 </div>
               ),
             },
           ]}
         />
-        <div className="mt-8 flex justify-center">
-          <RiceGuideModal />
-        </div>
         <ProductFeatures
           showTitle={false}
           compactTop

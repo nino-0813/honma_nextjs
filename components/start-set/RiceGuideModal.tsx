@@ -18,7 +18,7 @@ export default function RiceGuideModal() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-12 items-center justify-center rounded-full border border-primary px-6 text-sm text-primary transition-colors hover:bg-primary hover:text-white">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-12 items-center justify-center rounded-full border border-primary px-6 text-sm text-primary transition-colors hover:border-yuunagi">
         3品種の比較表を見る →
       </button>
       {open && (

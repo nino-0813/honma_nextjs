@@ -290,7 +290,7 @@ export default function AmbassadorPage() {
                     href="https://sado-ikimonoken.jp/sadokids2025/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-white text-primary border border-primary text-xs md:text-sm tracking-[0.2em] uppercase px-6 md:px-8 py-3 rounded-full hover:bg-primary hover:text-white transition-colors flex-shrink-0 whitespace-nowrap"
+                    className="inline-flex items-center gap-2 bg-white text-primary border border-primary text-xs md:text-sm tracking-[0.2em] uppercase px-6 md:px-8 py-3 rounded-full hover:border-yuunagi transition-colors flex-shrink-0 whitespace-nowrap"
                   >
                     公式ホームページを見る
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">

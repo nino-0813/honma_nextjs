@@ -139,7 +139,7 @@ export default function AnnouncementPopup() {
             <Link
               href="/collections/rice/yearly?view=lp"
               onClick={close}
-              className="block w-full py-3 rounded-full border border-primary text-primary text-sm font-medium tracking-wider hover:bg-primary hover:text-white transition-colors"
+              className="block w-full py-3 rounded-full border border-primary text-primary text-sm font-medium tracking-wider hover:border-yuunagi transition-colors"
             >
               定期便（10%OFF）を見る
             </Link>

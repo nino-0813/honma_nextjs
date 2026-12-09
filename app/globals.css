@@ -267,10 +267,9 @@
   transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
 }
 
+/* ボタンは押せる場所だけオレンジの枠で示し、黒く塗りつぶさない。 */
 .site-pill-link:hover {
-  border-color: var(--color-primary);
-  background-color: var(--color-primary);
-  color: white;
+  border-color: var(--color-yuunagi);
 }
 
 @media (max-width: 767px) {
