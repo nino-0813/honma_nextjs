@@ -7,6 +7,7 @@ import { fetchAllAnalyticsPages } from '@/lib/storeAnalytics';
 import { convertImageToWebP } from '@/lib/imageUtils';
 import { IconPlus, IconTrash, IconEdit, IconLoader2 } from '@/components/Icons';
 import { LoadingButton } from '@/components/UI';
+import ReviewImage from '@/components/ReviewImage';
 
 interface Review {
   id: string;
@@ -118,18 +119,13 @@ const Reviews = () => {
 
     const webpFile = await convertImageToWebP(file);
     const fileName = `review-${Math.random().toString(36).substring(2)}.webp`;
-    const filePath = `reviews/${fileName}`;
-
-    const { error: uploadError } = await supabase.storage.from('product-images').upload(filePath, webpFile, {
-      cacheControl: 'public, max-age=31536000, immutable',
-      upsert: true,
+    const { error: uploadError } = await supabase.storage.from('review-images').upload(fileName, webpFile, {
       contentType: 'image/webp',
     });
 
     if (uploadError) throw uploadError;
 
-    const { data } = supabase.storage.from('product-images').getPublicUrl(filePath);
-    return data.publicUrl;
+    return `review-images/${fileName}`;
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -316,7 +312,7 @@ const Reviews = () => {
                     {formData.images.map((imageUrl, index) => (
                       <div key={index} className="relative group">
                         <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
-                          <img src={imageUrl} alt={`レビュー画像 ${index + 1}`} className="w-full h-full object-cover" />
+                          <ReviewImage src={imageUrl} alt={`レビュー画像 ${index + 1}`} className="w-full h-full object-cover" />
                         </div>
                         <button
                           type="button"
@@ -423,7 +419,7 @@ const Reviews = () => {
                       <div className="flex gap-2 mt-3">
                         {review.images.map((imageUrl, index) => (
                           <div key={index} className="w-20 h-20 rounded-lg overflow-hidden border border-gray-200">
-                            <img src={imageUrl} alt={`レビュー画像 ${index + 1}`} className="w-full h-full object-cover" />
+                            <ReviewImage src={imageUrl} alt={`レビュー画像 ${index + 1}`} className="w-full h-full object-cover" />
                           </div>
                         ))}
                       </div>

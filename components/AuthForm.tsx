@@ -3,11 +3,12 @@ import { supabase } from '../lib/supabase';
 import { IconMail, IconLock, IconLoader2 } from './Icons';
 
 interface AuthFormProps {
-  onAuthSuccess: (email: string, userData: any) => void;
+  onAuthSuccess?: (email: string, userData: any) => void;
   initialEmail?: string;
+  reviewReturnPath?: '/reviews' | '/reviews/new';
 }
 
-const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess, initialEmail = '' }) => {
+const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess, initialEmail = '', reviewReturnPath }) => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
@@ -179,7 +180,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess, initialEmail = '' })
           setSignUpSuccess(true);
           setPassword('');
           // 新規登録成功フラグを保存（MyPage側でマイページの内容を表示しないようにするため）
-          localStorage.setItem('signUpSuccess', 'true');
+          if (!reviewReturnPath) localStorage.setItem('signUpSuccess', 'true');
           // ログイン状態にするが、マイページには遷移しない
           // onAuthSuccessは呼ばない（遷移を防ぐため）
         } else if (data?.user) {
@@ -188,7 +189,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess, initialEmail = '' })
           setSignUpSuccess(true);
           setPassword('');
           // 新規登録成功フラグを保存
-          localStorage.setItem('signUpSuccess', 'true');
+          if (!reviewReturnPath) localStorage.setItem('signUpSuccess', 'true');
           // ログイン状態にするが、マイページには遷移しない
           // onAuthSuccessは呼ばない（遷移を防ぐため）
         }
@@ -202,7 +203,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess, initialEmail = '' })
         if (signInError) throw signInError;
 
         if (data.user) {
-          onAuthSuccess(email, data.user);
+          onAuthSuccess?.(email, data.user);
         }
       }
     } catch (err: any) {
@@ -286,7 +287,9 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess, initialEmail = '' })
       } catch (_) {}
       // ログイン後のリダイレクト先を保存
       // 現在のパスが /checkout を含む場合、明示的に保存
-      if (typeof window !== 'undefined' && (window.location.pathname || '').includes('checkout')) {
+      if (reviewReturnPath) {
+        localStorage.setItem('auth_redirect', reviewReturnPath);
+      } else if ((window.location.pathname || '').includes('checkout')) {
         localStorage.setItem('auth_redirect', '/checkout');
       }
 
