@@ -6,7 +6,7 @@ import { IconInstagram, IconYoutube } from './Icons';
 
 const Footer = () => {
   return (
-    <footer id="site-footer" className="border-t border-gray-100 bg-white pt-12 text-primary md:pt-8">
+    <footer id="site-footer" className="border-t border-gray-100 bg-white bg-[url('/images/footer-texture.png')] bg-cover bg-bottom bg-no-repeat pb-10 pt-12 text-primary md:py-8">
       <div className="mx-auto max-w-[1760px] px-5 md:px-8 lg:px-12">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-6 md:flex md:items-center md:justify-between md:gap-6">
           <ul className="mobile-footer-links flex flex-col items-start gap-1.5 whitespace-nowrap text-gray-500 md:w-auto md:flex-row md:items-center md:gap-x-5 md:text-sm">
@@ -25,15 +25,6 @@ const Footer = () => {
           </div>
         </div>
       </div>
-      <img
-        src="/images/footer-texture.png"
-        alt=""
-        aria-hidden="true"
-        width={4000}
-        height={109}
-        loading="lazy"
-        className="mt-4 block h-9 w-full object-cover object-bottom md:mt-8 md:h-auto"
-      />
     </footer>
   );
 };
