@@ -36,6 +36,8 @@ function getProductTitleLines(title: string): string[] {
   if (structuredMatch) {
     const [, variety, remainder] = structuredMatch;
     const farming = FARMING_TERMS.find((term) => remainder.includes(term)) ?? '';
+    // 一覧（collections）と同じく、お米の定型商品名以外は【】の中と残りをそのまま表示する。
+    if (!farming) return [variety, remainder.trim()].filter(Boolean);
     const amount = remainder.match(/(?:\d+(?:\.\d+)?\s*kg|\d+合(?:\s*[×xX]\s*\d+個)?)/i)?.[0]
       ?.replace(/\s+/g, '') ?? '';
     const year = remainder.match(/令和\s*\d+年(?:度|産)?/)?.[0]
