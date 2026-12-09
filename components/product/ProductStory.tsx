@@ -16,8 +16,9 @@ export default function ProductStory() {
 
   return (
     <section className="mt-20 md:mt-24">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[220px_1fr] lg:gap-20">
-        <h2 className="text-xl font-serif font-semibold tracking-wider text-primary md:text-2xl">よくある質問</h2>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_1fr] lg:gap-16">
+        {/* 見出しは商品詳細（ProductFeatures）と同じ見た目に揃える */}
+        <p className="pt-5 text-xl font-serif font-semibold tracking-wider text-primary md:pt-6 md:text-2xl">よくある質問</p>
         <ul className="border-t border-gray-200 lg:border-t-0 lg:space-y-8">
           {FAQ_ITEMS.map((item) => {
             const isOpen = openFaq === item.q;

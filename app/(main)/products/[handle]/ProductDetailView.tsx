@@ -1118,8 +1118,8 @@ export default function ProductDetailView({ product }: { product: Product }) {
         <ProductStory />
 
         {/* 定期便の案内（トップと同じパネルを流用） */}
-        <div className="mt-20 md:mt-24 -mx-4 sm:-mx-6 lg:-mx-8">
-          <SubscriptionCTA />
+        <div className="mt-20 md:mt-24 -mx-4 sm:-mx-6 md:mx-0">
+          <SubscriptionCTA fitParent />
         </div>
 
         {allProducts.length > 0 && (

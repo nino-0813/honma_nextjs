@@ -58,7 +58,7 @@ function MobileSubscriptionCopy() {
   );
 }
 
-export default function SubscriptionCTA({ desktopSplit = false }: { desktopSplit?: boolean }) {
+export default function SubscriptionCTA({ desktopSplit = false, fitParent = false }: { desktopSplit?: boolean; fitParent?: boolean }) {
   return (
     <section className="bg-white pb-32 text-primary md:pb-48">
       <div className="site-shell md:hidden">
@@ -121,7 +121,8 @@ export default function SubscriptionCTA({ desktopSplit = false }: { desktopSplit
           </div>
         </div>
       ) : (
-        <div className="site-shell hidden md:block">
+        // fitParent：商品ページなど、親の幅に合わせて見出しの位置を揃える
+        <div className={`${fitParent ? '' : 'site-shell '}hidden md:block`}>
           <div className="grid grid-cols-[280px_1fr] gap-16">
             <FadeIn>
               <p className="font-serif text-xl font-semibold tracking-wider text-primary md:text-2xl">イケベジ定期便</p>
