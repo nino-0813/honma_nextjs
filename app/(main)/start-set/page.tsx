@@ -220,8 +220,8 @@ export default async function StartSetPage() {
           ]}
         />
 
-        <div className="-mx-4 mt-28 sm:-mx-6 md:mt-40 lg:-mx-8">
-          <SubscriptionCTA />
+        <div className="-mx-4 mt-28 sm:-mx-6 md:mx-0 md:mt-40">
+          <SubscriptionCTA fitParent />
         </div>
       </div>
     </div>
