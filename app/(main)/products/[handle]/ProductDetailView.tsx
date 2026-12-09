@@ -1118,12 +1118,13 @@ export default function ProductDetailView({ product }: { product: Product }) {
         <ProductStory />
 
         {/* 定期便の案内（トップと同じパネルを流用） */}
-        <div className="mt-20 md:mt-24 -mx-4 sm:-mx-6 md:mx-0">
+        {/* PCでは定期便とおすすめ商品の間を以前（288px）の半分の144pxにする */}
+        <div className="mt-20 md:mt-24 -mx-4 sm:-mx-6 md:mx-0 md:-mb-12">
           <SubscriptionCTA fitParent />
         </div>
 
         {allProducts.length > 0 && (
-          <div className="mt-32 border-t border-gray-100 pt-16 md:mt-24 md:border-t-0 md:pt-0">
+          <div className="mt-32 border-t border-gray-100 pt-16 md:mt-0 md:border-t-0 md:pt-0">
             <h3 className="text-center text-lg font-serif tracking-[0.2em] mb-12">おすすめ商品</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {allProducts.filter(p => p.id !== product.id).slice(0, 4).map(rel => (
