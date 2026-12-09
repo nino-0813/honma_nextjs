@@ -8,6 +8,16 @@ const COMMUNITY_IMAGES = [
   { src: '/images/home/community-v2/wild-berries.webp', alt: '野いちごを摘む親子の手' },
 ];
 
+// 商品ページで1行ずつ等間隔に並べる文面（SubscriptionCopy と同じ内容）
+const SUBSCRIPTION_LINES = [
+  'イケベジは佐渡ヶ島と共にこれからも前に進み続けます。',
+  'その佐渡の中で、イケベジが生まれ継ないでいく集落が「豊田集落」',
+  '定期便は、リーズナブルに安定してお届けする仕組みであると共に、',
+  'お客様とイケベジが一緒に歩んでいくための形です。',
+  '無意識の日常の一杯のご飯が、着実に日本の農業を変え、',
+  'この「豊田集落」を繋いでいく一杯になります。',
+];
+
 function SubscriptionCopy() {
   return (
     <>
@@ -58,6 +68,7 @@ function MobileSubscriptionCopy() {
   );
 }
 
+// fitParent：商品ページ用。親の幅に合わせ、本文の横に写真を並べる。
 export default function SubscriptionCTA({ desktopSplit = false, fitParent = false }: { desktopSplit?: boolean; fitParent?: boolean }) {
   return (
     <section className="bg-white pb-32 text-primary md:pb-48">
@@ -120,9 +131,38 @@ export default function SubscriptionCTA({ desktopSplit = false, fitParent = fals
             </div>
           </div>
         </div>
+      ) : fitParent ? (
+        // 商品ページ：見出しを上に置き、左に本文、右に写真2×2とボタンを並べる
+        <div className="hidden md:block">
+          <FadeIn>
+            <p className="font-serif text-xl font-semibold tracking-wider text-primary md:text-2xl">イケベジ定期便</p>
+          </FadeIn>
+          <div className="mt-10 grid grid-cols-[1fr_40%] gap-x-12 lg:gap-x-16">
+            {/* 本文6行を写真の上端から下端まで等間隔に並べる（行間の余白ぶん -my-2） */}
+            <FadeIn className="-my-2 h-[calc(100%+1rem)]">
+              <div className="site-reading-text subscription-reading-text flex h-full max-w-none! flex-col justify-between gap-2 text-left font-serif text-gray-600">
+                {SUBSCRIPTION_LINES.map((line) => <p key={line}>{line}</p>)}
+              </div>
+            </FadeIn>
+            <FadeIn>
+              <div className="grid grid-cols-2 overflow-hidden">
+                {COMMUNITY_IMAGES.map((image) => (
+                  <div key={image.src} className="aspect-[3/2] overflow-hidden bg-dim">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={image.src} alt={image.alt} loading="lazy" className="h-full w-full object-cover" />
+                  </div>
+                ))}
+              </div>
+            </FadeIn>
+            <div className="col-start-2 mt-10 text-right">
+              <Link href="/collections/rice/yearly?view=lp" className="site-pill-link subscription-pill-link">
+                定期便を始める →
+              </Link>
+            </div>
+          </div>
+        </div>
       ) : (
-        // fitParent：商品ページなど、親の幅に合わせて見出しの位置を揃える
-        <div className={`${fitParent ? '' : 'site-shell '}hidden md:block`}>
+        <div className="site-shell hidden md:block">
           <div className="grid grid-cols-[280px_1fr] gap-16">
             <FadeIn>
               <p className="font-serif text-xl font-semibold tracking-wider text-primary md:text-2xl">イケベジ定期便</p>
