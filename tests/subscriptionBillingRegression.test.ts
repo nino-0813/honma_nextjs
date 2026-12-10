@@ -20,6 +20,7 @@ let subscription: any;
 let stripeSubscription: any;
 let writes: { table: string; value: any }[];
 let sourceItems: any[];
+let existingRenewals: any[] | null;
 const original = { id: 'original', total: 8085, subtotal: 7425, shipping_cost: 660,
   order_number: 'ORD-original', email: 'fixture@example.invalid', auth_user_id: null,
   subscription_interval: 'monthly', stripe_subscription_id: 'sub_fixture' };
@@ -28,6 +29,7 @@ beforeEach(() => {
   for (const [name, value] of Object.entries({ STRIPE_SECRET_KEY: 'fixture', STRIPE_WEBHOOK_SECRET: 'fixture', SUPABASE_URL: 'http://127.0.0.1:1', SUPABASE_SERVICE_ROLE_KEY: 'fixture', GAS_URL: '' })) vi.stubEnv(name, value);
   vi.stubGlobal('fetch', vi.fn(() => { throw new Error('External requests forbidden'); }));
   writes = [];
+  existingRenewals = null;
   sourceItems = [{ id: 'item', product_id: 'rice', product_title: 'Rice', product_price: 7425, quantity: 1, line_total: 7425, is_subscription: true }];
   subscription = { id: 'subrow', auth_user_id: 'user', status: 'trialing', interval: 'monthly',
     created_at: '2026-07-26T09:08:00Z', next_billing_at: '2026-12-09T20:00:00Z',
@@ -55,12 +57,14 @@ beforeEach(() => {
     const q: any = {
       select: () => q, order: () => q, limit: () => q,
       eq: (key: string, value: any) => { filters[key] = value; return q; },
+      in: (key: string, value: any) => { filters[key] = value; return q; },
       insert: (value: any) => { inserted = value; writes.push({ table, value }); return q; },
       update: (value: any) => { writes.push({ table, value }); return q; },
       maybeSingle: async () => ({ data: table === 'subscriptions' ? subscription
         : table === 'orders' ? (filters.payment_intent_id ? null : original) : null, error: null }),
       single: async () => ({ data: table === 'orders' ? (inserted ? { id: 'renewal' } : original) : null, error: null }),
-      then: (resolve: any) => Promise.resolve({ data: table === 'order_items' ? sourceItems : null, error: null }).then(resolve),
+      then: (resolve: any) => Promise.resolve({ data: table === 'order_items' ? sourceItems
+        : table === 'orders' && Array.isArray(filters.payment_intent_id) ? existingRenewals : null, error: null }).then(resolve),
     };
     return q;
   });
@@ -110,6 +114,21 @@ it('also ignores the new invoice_payment.paid API administrative invoice', async
   expect((await deliver()).status).toBe(200);
   expect(mock.invoice).toHaveBeenCalled();
   expect(writes.filter(w => w.table === 'orders')).toHaveLength(0);
+});
+it('keys an invoice_payment.paid renewal by invoice id so invoice.paid cannot clone it again', async () => {
+  const invoice = { ...mock.event.data.object, billing_reason: 'subscription_cycle', total: 8085 };
+  mock.event.type = 'invoice_payment.paid';
+  mock.event.data.object = { invoice: 'in_fixture', payment: { payment_intent: 'pi_renewal' } };
+  mock.invoice.mockResolvedValue(invoice);
+  expect((await deliver()).status).toBe(200);
+  expect(writes.find(w => w.table === 'orders')!.value[0].payment_intent_id).toBe('invoice:in_fixture');
+});
+it('does not clone a renewal again when an order already exists under the old payment intent key', async () => {
+  Object.assign(mock.event.data.object, { billing_reason: 'subscription_cycle', total: 8085, payment_intent: 'pi_renewal' });
+  existingRenewals = [{ id: 'renewal-from-other-event' }];
+  expect((await deliver()).status).toBe(200);
+  expect(writes.filter(w => w.table === 'orders')).toHaveLength(0);
+  expect(mock.mail).not.toHaveBeenCalled();
 });
 it('anchors a pre-first-shipment 1→2 month change to Jan 10, not the October change date', async () => {
   const response = await change(); expect(response.status).toBe(200);

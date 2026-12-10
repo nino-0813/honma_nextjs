@@ -1236,10 +1236,12 @@ export async function POST(request: Request) {
         (invoice.parent?.subscription_details?.billing_reason as string | undefined) ||
         '';
 
-      // APIバージョンや決済方法によって payment_intent が返らない場合がある。
-      // invoice IDを決定的な代替キーにして、通知再送や paid 系イベントの重複受信でも
-      // 同じ請求から注文が複数作成されないようにする。
-      const recurringPaymentKey = stripePaymentIntentId || `invoice:${invoice.id}`;
+      // 1回の請求に対して invoice.paid と invoice_payment.paid の両方が届く。
+      // invoice.paid 側には payment_intent が無いことがあり、以前は片方が pi_…、
+      // もう片方が invoice:… をキーにして同じ請求から注文が2件できていた（2026-12-09）。
+      // どちらのイベントでも必ず同じ値になる invoice ID をキーにする。
+      const recurringPaymentKey = `invoice:${invoice.id}`;
+      const legacyPaymentKeys = [recurringPaymentKey, stripePaymentIntentId].filter(Boolean) as string[];
 
       console.log('[Webhook] invoice received:', {
         eventType,
@@ -1278,14 +1280,15 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'invoice_total_invalid' }, { status: 503 });
       }
 
-      // 既に同じpayment_intent_idでordersが存在すれば重複生成しない
+      // 同じ請求の注文が既にあれば作らない（以前の pi_… キーの注文も含めて確認する）
       {
-        const { data: existing } = await supabaseAdmin
+        const { data: existing, error: existingErr } = await supabaseAdmin
           .from('orders')
           .select('id')
-          .eq('payment_intent_id', recurringPaymentKey)
-          .maybeSingle();
-        if (existing) {
+          .in('payment_intent_id', legacyPaymentKeys)
+          .limit(1);
+        if (existingErr) return NextResponse.json({ error: 'recurring_order_lookup_failed' }, { status: 503 });
+        if (existing && existing.length > 0) {
           return NextResponse.json({ received: true, skipped: 'order_already_exists' });
         }
       }
@@ -1410,6 +1413,10 @@ export async function POST(request: Request) {
         .insert([cloneOrder])
         .select('id')
         .single();
+      if (insErr && String(insErr.code) === '23505') {
+        // 2つの paid イベントが同時に届き、もう片方が先に注文を作った
+        return NextResponse.json({ received: true, skipped: 'order_already_exists' });
+      }
       if (insErr || !inserted?.id) {
         console.error('[Webhook] clone order insert error:', insErr);
         return NextResponse.json({ error: 'clone_order_failed' }, { status: 500 });
