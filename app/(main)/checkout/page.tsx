@@ -14,6 +14,7 @@ import { ShippingMethod, AreaFees, Product, CartItem, SUBSCRIPTION_INTERVAL_LABE
 import { calculateEarnableMiles } from '@/lib/eventMiles';
 import { computeFirstShippingDate, formatJapaneseDate } from '@/lib/subscriptionShipping';
 import { getRiceKeepPurchaseState } from '@/lib/riceKeepPurchase';
+import { getStartSetPurchaseState } from '@/lib/startSetPurchase';
 
 // Stripe公開可能キー（環境変数から取得）
 // NOTE: 未設定だとPaymentElementが無言で出ないことがあるため、フォールバック文字列は使わない
@@ -1158,7 +1159,8 @@ const Checkout = () => {
     return null;
   }, [cartItems]);
   const riceKeepIssue = useMemo(() => getRiceKeepPurchaseState(cartItems).issue, [cartItems]);
-  const purchaseIssue = salesPeriodIssue || riceKeepIssue;
+  const startSetIssue = useMemo(() => getStartSetPurchaseState(cartItems).issue, [cartItems]);
+  const purchaseIssue = salesPeriodIssue || riceKeepIssue || startSetIssue;
   
   // デバッグ: 送料計算の状態を確認
   useEffect(() => {

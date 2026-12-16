@@ -40,8 +40,33 @@ export interface YamatoOrder {
   delivery_time_slot?: string | null;
   stripe_subscription_id?: string | null;
   subscription_interval?: string | null;
+  /** チェックアウトが保存する発送方法の割り当て（JSON文字列）。送料無料の商品は含まれない。 */
+  shipping_method?: string | null;
   order_items?: YamatoOrderItem[] | null;
 }
+
+const START_SET_TITLE = 'お試しセット';
+const isStartSetItem = (item: YamatoOrderItem) => (item.product_title || '').includes(START_SET_TITLE);
+
+/**
+ * 初回特典（送料無料）で買ったお試しセットか。
+ * チェックアウトは送料無料の商品を発送方法の割り当てから外して保存するため、
+ * お試しセットが割り当てに出てこなければ特典の注文とみなす。
+ */
+function hasStartSetBenefit(order: YamatoOrder): boolean {
+  if (!order.order_items?.some(isStartSetItem)) return false;
+  let plan: unknown;
+  try { plan = JSON.parse(order.shipping_method || '[]'); } catch { return false; }
+  if (!Array.isArray(plan)) return false;
+  return !plan.some((entry: any) => String(entry?.items || '').includes(START_SET_TITLE));
+}
+
+const millingLabel = (variant?: string | null) => {
+  const value = (variant || '').trim();
+  if (value.startsWith('白米')) return '白米';
+  if (value.startsWith('玄米')) return '玄米';
+  return value;
+};
 
 const text = (value: string | null | undefined) => (value || '').trim();
 const comparable = (value: string) => value.normalize('NFKC').replace(/[\s\-‐‑–—−ー]/g, '');
@@ -106,6 +131,21 @@ export function buildYamatoRows(orders: YamatoOrder[]): string[][] {
         group.quantity += Number(item.quantity);
         group.subscription ||= Boolean(item.is_subscription);
       } else groups.set(key, { item, quantity: Number(item.quantity), subscription: Boolean(item.is_subscription) });
+    }
+    // 初回特典のお試しセット（最大2セット）は、白米・玄米が混ざっても1箱にまとめて1行で出す
+    if (hasStartSetBenefit(order)) {
+      const startSetGroups = [...groups.entries()].filter(([, group]) => isStartSetItem(group.item));
+      const startSetTotal = startSetGroups.reduce((sum, [, group]) => sum + group.quantity, 0);
+      if (startSetGroups.length > 1 && startSetTotal <= 2) {
+        const [firstKey, first] = startSetGroups[0];
+        const breakdown = startSetGroups.map(([, group]) => `${millingLabel(group.item.variant)}×${group.quantity}`).join('・');
+        for (const [key] of startSetGroups) groups.delete(key);
+        groups.set(firstKey, {
+          item: { ...first.item, product_title: `${text(first.item.product_title)}（${breakdown}）`, variant: null },
+          quantity: 1,
+          subscription: false,
+        });
+      }
     }
     for (const { item, quantity, subscription } of groups.values()) {
       const row = Array<string>(42).fill('');

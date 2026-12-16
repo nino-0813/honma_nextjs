@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useState, useEffect } from 'react';
+import { exceedsStartSetBenefitLimit } from '@/lib/startSetPurchase';
 import { Product, CartItem, SubscriptionInterval } from '@/types';
 import { checkStockAvailability } from '@/lib/supabase';
 
@@ -104,6 +105,11 @@ export function CartProvider({
         const stockCheck = checkStockAvailability(product, selectedOptions, newQuantity, 0);
         if (!stockCheck.available) return prev;
       }
+      // 初回特典のお試しセットは白米・玄米を合わせて上限まで（繰り返しの追加も含む）
+      const candidate = existingItemIndex > -1
+        ? prev.map((item, index) => index === existingItemIndex ? { ...item, quantity: newQuantity } : item)
+        : [...prev, { product, quantity: newQuantity }];
+      if (exceedsStartSetBenefitLimit(candidate)) return prev;
       if (existingItemIndex > -1) {
         const newCart = [...prev];
         newCart[existingItemIndex] = {
@@ -173,6 +179,8 @@ export function CartProvider({
         const stock = item.product.stock ?? null;
         if (stock !== null && quantity > stock) return prev;
       }
+      const next = prev.map((i) => (i === item ? { ...i, quantity } : i));
+      if (quantity > item.quantity && exceedsStartSetBenefitLimit(next)) return prev;
       return prev.map((i) =>
         i.product.id === productId &&
         (i.variant ?? '') === (variant ?? '') &&

@@ -9,6 +9,7 @@ import {
   RICE_KEEP_TWO_BAG_PRODUCT_IDS,
   getRiceKeepKind,
 } from '@/lib/riceKeepPurchase';
+import { START_SET_BENEFIT_LIMIT, START_SET_HANDLE } from '@/lib/startSetPurchase';
 
 type CheckoutItem = {
   product_id?: string;
@@ -40,7 +41,7 @@ async function validateStartSetBenefit(body: any): Promise<string | null> {
     .in('id', candidateIds);
   if (productError) return '商品価格の確認に失敗しました';
 
-  const startSet = (products || []).find((product: any) => product.handle === 'start-set');
+  const startSet = (products || []).find((product: any) => product.handle === START_SET_HANDLE);
   if (!startSet) return null;
 
   const token = typeof body?.auth_access_token === 'string' ? body.auth_access_token : '';
@@ -59,13 +60,27 @@ async function validateStartSetBenefit(body: any): Promise<string | null> {
   if (orderError) return '購入履歴の確認に失敗しました';
 
   const eligible = !existingOrder;
-  const submitted = items.find((item) => item.product_id === startSet.id);
+  // 白米・玄米は別の行になるため、お試しセットの行をすべて検証する
+  const submittedLines = items.filter((item) => item.product_id === startSet.id);
   const expectedPrice = eligible ? Math.round(Number(startSet.price) * 0.9) : Number(startSet.price);
-  if (!submitted || Number(submitted.unit_price) !== expectedPrice) {
+  let totalQuantity = 0;
+  for (const submitted of submittedLines) {
+    const quantity = Number(submitted.quantity);
+    if (!Number.isInteger(quantity) || quantity <= 0) return 'お試しセットの数量が不正です。カートを確認してください';
+    if (Number(submitted.unit_price) !== expectedPrice) {
+      return 'お試しセットの価格が最新の購入条件と一致しません。画面を再読み込みしてください';
+    }
+    if (Boolean(submitted.free_shipping) !== eligible) {
+      return 'お試しセットの送料条件が最新の購入条件と一致しません。画面を再読み込みしてください';
+    }
+    totalQuantity += quantity;
+  }
+  if (submittedLines.length === 0) {
     return 'お試しセットの価格が最新の購入条件と一致しません。画面を再読み込みしてください';
   }
-  if (Boolean(submitted.free_shipping) !== eligible) {
-    return 'お試しセットの送料条件が最新の購入条件と一致しません。画面を再読み込みしてください';
+  // 初回特典は白米・玄米あわせて上限まで。対象外のお客様には上限を設けない。
+  if (eligible && totalQuantity > START_SET_BENEFIT_LIMIT) {
+    return `初回特典でのお試しセットは、白米・玄米あわせて${START_SET_BENEFIT_LIMIT}セットまでです。カートの数量を減らしてください`;
   }
   return null;
 }

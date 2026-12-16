@@ -11,6 +11,7 @@ import { supabase, checkStockAvailability } from '@/lib/supabase';
 import { PRIMARY_NAV, SECONDARY_NAV } from './navigation';
 import { calculateEarnableMiles } from '@/lib/eventMiles';
 import { getRiceKeepPurchaseState } from '@/lib/riceKeepPurchase';
+import { getStartSetPurchaseState, isStartSetBenefitLine, START_SET_BENEFIT_LIMIT } from '@/lib/startSetPurchase';
 import {
   trackViewCart,
   trackBeginCheckout,
@@ -91,6 +92,8 @@ export const CartDrawer = ({ isOpen, onClose, cartItems, onRemove, onUpdateQuant
     return sum + (price * item.quantity);
   }, 0);
   const riceKeepPurchase = getRiceKeepPurchaseState(cartItems);
+  const startSetPurchase = getStartSetPurchaseState(cartItems);
+  const purchaseIssue = riceKeepPurchase.issue || startSetPurchase.issue;
 
   // GA4 イベント用に CartItem を AnalyticsItem に変換するヘルパー
   const toAnalyticsItems = () =>
@@ -192,6 +195,20 @@ export const CartDrawer = ({ isOpen, onClose, cartItems, onRemove, onUpdateQuant
                         onClick={(e) => {
                           e.preventDefault();
                           const newQuantity = item.quantity + 1;
+                          if (isStartSetBenefitLine(item) && startSetPurchase.remaining <= 0) {
+                            setStockErrors(prev => ({
+                              ...prev,
+                              [itemKey]: `初回特典でのお試しセットは、白米・玄米あわせて${START_SET_BENEFIT_LIMIT}セットまでです。`
+                            }));
+                            setTimeout(() => {
+                              setStockErrors(prev => {
+                                const newErrors = { ...prev };
+                                delete newErrors[itemKey];
+                                return newErrors;
+                              });
+                            }, 3000);
+                            return;
+                          }
                           const selectedOptions = item.selectedOptions ?? {};
                           const stockCheck = checkStockAvailability(
                             item.product,
@@ -276,12 +293,12 @@ export const CartDrawer = ({ isOpen, onClose, cartItems, onRemove, onUpdateQuant
             })()}
             <button
               onClick={handleCheckout}
-              disabled={Boolean(riceKeepPurchase.issue)}
+              disabled={Boolean(purchaseIssue)}
               className="w-full py-3 bg-primary text-white text-sm tracking-widest uppercase hover:bg-gray-800 transition-colors disabled:cursor-not-allowed disabled:bg-gray-300"
             >
               レジに進む
             </button>
-            {riceKeepPurchase.issue && <p className="text-xs leading-relaxed text-red-600">{riceKeepPurchase.issue}</p>}
+            {purchaseIssue && <p className="text-xs leading-relaxed text-red-600">{purchaseIssue}</p>}
             <AcceptedCards />
             <button
               onClick={onClose}
