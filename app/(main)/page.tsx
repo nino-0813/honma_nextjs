@@ -16,6 +16,8 @@ export const metadata: Metadata = {
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'イケベジ | 佐渡ヶ島のオーガニックファーム' }],
   },
   alternates: { canonical: '/' },
+  // Googleビジネスプロフィールのサイト所有確認用（トップページのみ）
+  other: { 'business-profile-verification': '6woS_8dkBfREqwZWG2RbtosOXCngz3vPtaTHIvdb79w' },
 };
 
 /** お知らせはSupabaseから取得するため5分ごとに再生成 */
