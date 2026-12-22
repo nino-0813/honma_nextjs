@@ -101,7 +101,7 @@ export default function SubscriptionCTA({ desktopSplit = false, fitParent = fals
         </FadeIn>
         {/* スマホ：写真の下に縦書き「イケベジ定期便」とお茶碗の絵を中央に並べる */}
         <FadeIn className="mt-20 flex flex-col items-center">
-          <p className="font-serif text-[22px] leading-none tracking-[0.3em] text-primary [writing-mode:vertical-rl]">イケベジ定期便</p>
+          <span className="block font-serif text-[15px] leading-none tracking-[0.3em] text-primary [writing-mode:vertical-rl]">イケベジ定期便</span>
           <SubscriptionBowl className="mt-14 w-[150px]" />
         </FadeIn>
         <div className="mx-2 mt-16 text-center">
