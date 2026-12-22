@@ -68,6 +68,14 @@ function MobileSubscriptionCopy() {
   );
 }
 
+// 定期便のお茶碗の絵（白背景のJPG。元データが届いたら透過PNGに差し替える）
+function SubscriptionBowl({ className = '' }: { className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/images/home/subscription-bowl.jpg" alt="" aria-hidden="true" loading="lazy" className={`block ${className}`} />
+  );
+}
+
 // fitParent：商品ページ用。親の幅に合わせ、本文の横に写真を並べる。
 export default function SubscriptionCTA({ desktopSplit = false, fitParent = false }: { desktopSplit?: boolean; fitParent?: boolean }) {
   return (
@@ -91,7 +99,12 @@ export default function SubscriptionCTA({ desktopSplit = false, fitParent = fals
             ))}
           </div>
         </FadeIn>
-        <div className="mx-2 mt-8 text-right md:mt-12 md:text-center">
+        {/* スマホ：写真の下に縦書き「イケベジ定期便」とお茶碗の絵を中央に並べる */}
+        <FadeIn className="mt-20 flex flex-col items-center">
+          <p className="font-serif text-[22px] leading-none tracking-[0.3em] text-primary [writing-mode:vertical-rl]">イケベジ定期便</p>
+          <SubscriptionBowl className="mt-14 w-[150px]" />
+        </FadeIn>
+        <div className="mx-2 mt-16 text-center">
           <Link href="/collections/rice/yearly?view=lp" className="site-pill-link subscription-pill-link">
             定期便を始める →
           </Link>
@@ -110,9 +123,10 @@ export default function SubscriptionCTA({ desktopSplit = false, fitParent = fals
                   <div className="site-reading-text subscription-reading-text mt-12 space-y-10 font-serif text-gray-600">
                     <SubscriptionCopy />
                   </div>
+                  <SubscriptionBowl className="mx-auto mt-16 w-[180px]" />
                 </div>
               </FadeIn>
-              <div className="mt-16 flex justify-end">
+              <div className="mt-12 flex justify-end">
                 <Link href="/collections/rice/yearly?view=lp" className="site-pill-link subscription-pill-link">
                   定期便を始める →
                 </Link>
